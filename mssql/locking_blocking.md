@@ -1,8 +1,8 @@
 locking_blocking.sql
 ====================
 
-Returns the locking session and its query along with the sessions being blocked
-and their query.
+Returns the locking and blocking sessions for a given database. Will list the
+query doing the locking and the query being blocked.
 
 
 ### Column Details
