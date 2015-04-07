@@ -6,6 +6,13 @@ is greater than or equal to 40, then rebuild the index, otherwise reorganize
 the index. Statistics will need to be updated for reorganize operations as they
 are not automatically updated.
 
+Updates to existing rows can cause page splitting for indexes. When an update
+causes the row to no longer fit within the given page, SQL Server will split
+the page into two new pages and place half the rows in each. For heaps, SQL
+Server will move the row to a new page and place a pointer in the original
+page. For indexes receiving a high number of updates, consider a lower fill
+factor to allow for row growth and reduce page splits.
+
 
 ### Column Details
 
@@ -23,4 +30,4 @@ avg_fragmentation_in_percent | Percent of logical fragmentation for indexes, or 
 avg_fragment_size_in_pages   | Average number of pages in one fragment in the leaf level.
 fragment_count               | Nummber of fragments in the leaf level.
 page_count                   | Total number of index or data pages.
-recommendation               | Percentation of fragmention > 40% REBUILD else REORGANIZE.
+recommendation               | Percentation of fragmention > 40% rebuild else reorganize.

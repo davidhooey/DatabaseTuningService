@@ -2,7 +2,7 @@ use ApplicationDatabase;
 
 select
     db_name(db_id()) as database_name,
-    object_name(ddips.object_id, db_id()) as object_name,
+    object_schema_name(ddips.object_id) + '.' + object_name(ddips.object_id, db_id()) as object_name,
     i.name as index_name,
     ddips.index_type_desc,
     ddips.partition_number,
@@ -15,9 +15,21 @@ select
     ddips.page_count,
     case
     when round(ddips.avg_fragmentation_in_percent,0) >= 40 then
-        'REBUILD'
+        'alter index ' +
+        i.name +
+        ' on ' +
+        object_schema_name(ddips.object_id) +
+        '.' +
+        object_name(ddips.object_id, db_id()) +
+        ' rebuild;'
     else
-        'REORGANIZE'
+        'alter index ' +
+        i.name +
+        ' on ' +
+        object_schema_name(ddips.object_id) +
+        '.' +
+        object_name(ddips.object_id, db_id()) +
+        ' reorganize;'
     end as recommendation
 from
     sys.dm_db_index_physical_stats(db_id(), null, null, null, 'LIMITED') ddips
@@ -26,6 +38,8 @@ from
         on ddips.object_id = i.object_id
         and ddips.index_id = i.index_id
 where
+    ddips.index_type_desc <> 'HEAP'
+and
     ddips.avg_fragmentation_in_percent > 10
 order by
     ddips.avg_fragmentation_in_percent desc,
