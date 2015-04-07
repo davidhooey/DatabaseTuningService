@@ -21,7 +21,7 @@ Column                       | Description
 database_name                | Database name.
 object_name                  | Object name.
 index_name                   | Index name.
-index_type_desc              | Index type, HEAP, CLUSTERED, NONCLUSTERED.
+index_type_desc              | Index type, CLUSTERED or NONCLUSTERED.
 partition_number             | Partition number.
 alloc_unit_type_desc         | Allocation unit type, IN_ROW_DATA, LOB_DATA, ROW_OVERFLOW_DATA.
 index_depth                  | Number of index levels.
