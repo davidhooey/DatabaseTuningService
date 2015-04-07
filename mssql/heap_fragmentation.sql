@@ -1,0 +1,27 @@
+use ApplicationDatabase;
+
+select
+    db_name(db_id()) as database_name,
+    object_schema_name(ddips.object_id) + '.' + object_name(ddips.object_id, db_id()) as object_name,
+    ddips.index_type_desc,
+    ddips.partition_number,
+    ddips.alloc_unit_type_desc,
+    round(ddips.avg_fragmentation_in_percent, 0) as avg_fragmentation_in_percent,
+    ddips.avg_fragment_size_in_pages,
+    ddips.fragment_count,
+    ddips.page_count,
+    ddips.forwarded_record_count,
+    'alter table ' +
+        object_schema_name(ddips.object_id) +
+        '.' +
+        object_name(ddips.object_id, db_id()) +
+        ' rebuild;' as recommendation
+from
+    sys.dm_db_index_physical_stats(db_id(), null, null, null, 'LIMITED') ddips
+where
+    ddips.index_type_desc = 'HEAP'
+and
+    ddips.avg_fragmentation_in_percent > 10
+order by
+    ddips.avg_fragmentation_in_percent desc,
+    object_name(ddips.object_id, db_id());
