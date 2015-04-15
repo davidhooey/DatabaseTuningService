@@ -26,3 +26,8 @@ last_user_seek   | Time of last user seek.
 last_user_scan   | Time of last user scan.
 last_user_lookup | Time of last user lookup.
 last_user_update | Time of last user update.
+
+
+### Required Permission
+
+VIEW SERVER STATE

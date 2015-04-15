@@ -19,3 +19,8 @@ login_name            | Login of the user who owns this request.
 client_net_address    | IP address of the connection making the request.
 resource_description  | Description of the resource being consumed.
 statement             | Query making the request.
+
+
+### Required Permission
+
+VIEW SERVER STATE

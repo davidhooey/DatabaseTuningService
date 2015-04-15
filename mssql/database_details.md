@@ -25,3 +25,8 @@ is_auto_update_stats_async_on   | AUTO_UPDATE_STATISTICS_ASYNC on (1) or off (0)
 is_ansi_null_default_on         | ANSI_NULL_DEFAULT on (1) or off (0).
 is_ansi_nulls_on                | ANSI_NULLS on (1) or off (0).
 is_parameterization_forced      | Parameterization FORCED (1) or SIMPLE (0).
+
+
+### Required Permission
+
+VIEW ANY DATABASE

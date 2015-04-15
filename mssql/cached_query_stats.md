@@ -47,3 +47,9 @@ last_logical_writes    | Logical writes for the most recent execution of this pl
 min_logical_writes     | Minimum logical writes for all executions of this plan.
 max_logical_writes     | Maximum logical writes for all executions of this plan.
 query_plan             | Query plan in XML format.
+
+
+### Required Permission
+
+VIEW ANY DATABASE
+VIEW SERVER STATE

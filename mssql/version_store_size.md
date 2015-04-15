@@ -16,3 +16,8 @@ Column        | Description
 ------------- | ---------------------------------------------------------------
 database_name | Database name.
 total_bytes   | Total bytes currently being used by this database in the version store.
+
+
+### Required Permission
+
+VIEW SERVER STATE

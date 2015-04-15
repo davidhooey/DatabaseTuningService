@@ -29,3 +29,8 @@ last_request_end_time            | Time of the last completion of a request on t
 transaction_isolation_level      | Transaction level of the session.
 transaction_isolation_level_text | Transaction level of the session in text form.
 open_transaction_count           | Number of open transactions (SQL Server 2012).
+
+
+### Required Permission
+
+VIEW SERVER STATE

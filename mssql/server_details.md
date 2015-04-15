@@ -19,3 +19,8 @@ physical_cpu_count         | Number of physical CPUs.
 physical_memory_kb         | Total amount of physical memory.
 virtual_memory_kb          | Total amount of virtual address space available.
 is_clustered               | Is the server instance configured in a failover cluster 0=No, 1=Yes.
+
+
+### Required Permission
+
+VIEW SERVER STATE

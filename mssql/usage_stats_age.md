@@ -13,3 +13,8 @@ Column       | Description
 ------------ | ----------------------------------------------------------------
 create_date  | The date and time the tempdb (service restart) was created.
 days_history | The number of days of historical statisitcs available.
+
+
+### Required Permission
+
+VIEW ANY DATABASE

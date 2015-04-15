@@ -31,3 +31,9 @@ avg_fragment_size_in_pages   | Average number of pages in one fragment in the le
 fragment_count               | Nummber of fragments in the leaf level.
 page_count                   | Total number of index or data pages.
 recommendation               | Percentation of fragmention > 40% rebuild else reorganize.
+
+
+### Required Permissions
+
+CONTROL permission on the specified object within the database.
+VIEW SERVER STATE

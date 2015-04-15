@@ -1,7 +1,7 @@
 current_requests.sql
 ====================
 
-View requests (queries) currently executing. 
+View requests (queries) currently executing.
 
 ### Columns
 
@@ -36,3 +36,8 @@ row_count                        | Number of rows returned to the client for thi
 objectid                         | ID of the object.
 text                             | Text of the SQL query.
 query_plan                       | Query plan in XML format.
+
+
+### Required Permission
+
+VIEW SERVER STATE

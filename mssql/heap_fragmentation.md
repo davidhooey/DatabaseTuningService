@@ -25,3 +25,9 @@ fragment_count               | Nummber of fragments in the leaf level.
 page_count                   | Total number of index or data pages.
 forwarded_record_count       | Number of records in a heap that have forward pointers to another data location.
 recommendation               | Recommended alter table statement.
+
+
+### Required Permission
+
+CONTROL permission on the specified object within the database.
+VIEW SERVER STATE

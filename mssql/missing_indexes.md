@@ -31,3 +31,8 @@ user_seeks          | Number of seek operations in user queries that might have 
 user_scans          | Number of scan operations in user queries that might have used the index.
 avg_total_user_cost | Average cost saving for the queries that could have been helped bu the index.
 avg_user_impact     | Estimated percentatge by which the average query cost would drop, for queries that could use this index.
+
+
+### Required Permission
+
+VIEW SERVER STATE

@@ -23,3 +23,8 @@ blocking_session_id   | ID of the session that is blocking the request. If NULL,
 blocking_user         | Login of the user blocking the request.
 blocking_command      | Query of the user blocking the request.
 resource_description  | Description of the resource being consumed.
+
+
+### Required Permission
+
+VIEW SERVER STATE

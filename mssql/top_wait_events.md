@@ -17,3 +17,8 @@ Column        | Description
 wait_type     | The name of the wait event.
 wait_time_sec | Seconds waiting for the event.
 percentage    | Percentage of all waits.
+
+
+### Required Permission
+
+VIEW SERVER STATE

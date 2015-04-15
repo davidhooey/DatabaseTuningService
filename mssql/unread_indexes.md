@@ -17,3 +17,8 @@ index_name       | Index name.
 index_type       | Type of index, CLUSTERED or NONCLUSTERED.
 user_reads       | Sum of user_seeks, user_scans, and user_lookups for a total number of reads.
 user_writes      | Number of updates by user queries.
+
+
+### Required Permissioin
+
+VIEW SERVER STATE
