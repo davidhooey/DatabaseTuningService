@@ -7,12 +7,20 @@ with waits as
     from
         sys.dm_os_wait_stats
     where
-        wait_type not in(
-            'CLR_SEMAPHORE', 'LAZYWRITER_SLEEP',
-            'RESOURCE_QUEUE', 'SLEEP_TASK',
-            'SLEEP_SYSTEMTASK',
-            'SQLTRACE_BUFFER_FLUSH', 'WAITFOR',
-            'LOGMGR_QUEUE', 'CHECKPOINT_QUEUE'
+        wait_type not in (
+            'CLR_SEMAPHORE',    'LAZYWRITER_SLEEP',
+            'RESOURCE_QUEUE',   'SQLTRACE_BUFFER_FLUSH',
+            'SLEEP_TASK',       'SLEEP_SYSTEMTASK',
+            'WAITFOR',          'HADR_FILESTREAM_IOMGR_IOCOMPLETION',
+            'CHECKPOINT_QUEUE', 'REQUEST_FOR_DEADLOCK_SEARCH',
+            'XE_TIMER_EVENT',   'XE_DISPATCHER_JOIN',
+            'LOGMGR_QUEUE',     'FT_IFTS_SCHEDULER_IDLE_WAIT',
+            'BROKER_TASK_STOP', 'CLR_MANUAL_EVENT',
+            'CLR_AUTO_EVENT',   'DISPATCHER_QUEUE_SEMAPHORE',
+            'TRACEWRITE',       'XE_DISPATCHER_WAIT',
+            'BROKER_TO_FLUSH',  'BROKER_EVENTHANDLER',
+            'FT_IFTSHC_MUTEX',  'SQLTRACE_INCREMENTAL_FLUSH_SLEEP',
+            'DIRTY_PAGE_POLL',  'SP_SERVER_DIAGNOSTICS_SLEEP'
         )
 )
 select
