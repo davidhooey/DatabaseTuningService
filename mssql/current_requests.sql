@@ -48,5 +48,8 @@ from
     cross apply
     sys.dm_exec_query_plan(der.plan_handle) as deqp
 where
+    -- Activity by application
     des.program_name = 'Content Server Core C++ Components'
+    -- Query
+    --lower(dest.text) like '%search string%'
 go
