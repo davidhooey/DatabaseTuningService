@@ -46,6 +46,7 @@ average_logical_writes | Average logical writes for all executions of this plan.
 last_logical_writes    | Logical writes for the most recent execution of this plan.
 min_logical_writes     | Minimum logical writes for all executions of this plan.
 max_logical_writes     | Maximum logical writes for all executions of this plan.
+plan_handle            | Plan handle for this requests's SQL execution plan.
 query_plan             | Query plan in XML format.
 
 

@@ -54,6 +54,7 @@ select top 100
     deqs.max_logical_writes,
 
     -- Plan
+    deqs.plan_handle,
     deqp.query_plan
 from
     sys.dm_exec_query_stats deqs
