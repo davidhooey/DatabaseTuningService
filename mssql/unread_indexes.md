@@ -19,6 +19,6 @@ user_reads       | Sum of user_seeks, user_scans, and user_lookups for a total n
 user_writes      | Number of updates by user queries.
 
 
-### Required Permissioin
+### Required Permission
 
 VIEW SERVER STATE
