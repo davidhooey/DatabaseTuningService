@@ -7,6 +7,7 @@ Show table and index statistics information.
 
 Column            | Description
 ----------------- | ------------------------------------------------------------------
+schema_name       | Schema name.
 object_name       | Object name.
 statistics_name   | Name of the statistic. Unique to each object.
 update_date       | Date of last statistics update.
