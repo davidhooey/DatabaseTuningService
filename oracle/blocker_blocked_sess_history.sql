@@ -1,10 +1,16 @@
 select
-    -- Time
+    -- Snapshot ID
+    blocker.snap_id           as snap_id,
+
+    -- Sample ID and Time
+    blocker.sample_id         as sample_id,
     blocker.sample_time       as sample_time,
 
     -- Session causing the block
+    blocker.instance_number   as blocker_instance_number,
     blocker.session_id        as blocker_sid,
     blocker.session_serial#   as blocker_serial#,
+    blocker.session_state     as blocker_session_state,
     blocker.user_id           as blocker_username,
     blocker.machine           as blocker_machine,
     blocker.program           as blocker_program,
@@ -14,14 +20,18 @@ select
     ' -> '                    as is_blocking,
 
     -- Sesssion being blocked
+    blocked.instance_number   as blocked_instance_number,
     blocked.session_id        as blocked_sid,
     blocked.session_serial#   as blocked_serial#,
-    blocked.user_id            as blocked_username,
+    blocked.session_state     as blocked_session_state,
+    blocked.event             as blocked_event,
+    blocked.user_id           as blocked_username,
     blocked.machine           as blocked_machine,
     blocked.program           as blocked_program,
     blocked.blocking_session  as blocked_blocking_session,
     blocked.sql_id            as blocked_sql_id,
     blocked.sql_child_number  as blocked_sql_child_number,
+    blocked.time_waited       as blocker_time_waited,
     sys_obj.name              as blocked_table_name,
     dbms_rowid.rowid_create(
         rowid_type    => 1,
@@ -51,8 +61,8 @@ from
         on blocker_sql.sql_id = blocker.sql_id
         and blocker_sql.child_number = blocker.sql_child_number
 where
-    blocker.sample_time between
-        to_timestamp('START_TIME', 'YYYY-MM-DD HH24:MI:SS.FF3') and
-        to_timestamp('END_TIME', 'YYYY-MM-DD HH24:MI:SS.FF3')
+    blocker.snap_id between BEGIN_SNAP_ID and END_SNAP_ID
+and
+    blocked.sql_id = 'SQL_ID'
 order by
-    sample_time;
+    sample_id;

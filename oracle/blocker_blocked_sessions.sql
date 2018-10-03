@@ -16,6 +16,7 @@ select
     -- Sesssion being blocked
     blocked.sid               as blocked_sid,
     blocked.serial#           as blocked_serial#,
+    blocked.event             as blocked_event,
     blocked.username          as blocked_username,
     blocked.status            as blocked_status,
     blocked.machine           as blocked_machine,
@@ -23,6 +24,7 @@ select
     blocked.blocking_session  as blocked_blocking_session,
     blocked.sql_id            as blocked_sql_id,
     blocked.sql_child_number  as blocked_sql_child_number,
+    blocked.wait_time_micro   as blocked_wait_time_micro,
     sys_obj.name              as blocked_table_name,
     dbms_rowid.rowid_create(
         rowid_type    => 1,
