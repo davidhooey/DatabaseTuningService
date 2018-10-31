@@ -67,7 +67,7 @@ from
         on blocker_sql.sql_id = blocker.sql_id
         and blocker_sql.child_number = blocker.sql_child_number
 where
-    blocked.snap_id between 2280 and 2286
+    blocked.snap_id between BEGIN_SNAP_ID and END_SNAP_ID
 and
     blocked.event = 'enq: TX - row lock contention'
 and
