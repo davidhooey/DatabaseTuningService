@@ -43,7 +43,9 @@ select distinct
         block_number  => blocked.current_block#,
         row_number    => blocked.current_row#
     )                         as blocked_rowid,
-    blocked_sql.sql_text      as blocked_sql_text
+    to_char(
+        blocked_sql.sql_text
+    )                         as blocked_sql_text
 from
     dba_hist_active_sess_history blocker
     inner join
@@ -59,13 +61,11 @@ from
     dba_users blocked_user
         on blocked.user_id = blocked_user.user_id
     left outer join
-    v$sql blocked_sql
+    dba_hist_sqltext blocked_sql
         on blocked_sql.sql_id = blocked.sql_id
-        and blocked_sql.child_number = blocked.sql_child_number
     left outer join
-    v$sql blocker_sql
+    dba_hist_sqltext blocker_sql
         on blocker_sql.sql_id = blocker.sql_id
-        and blocker_sql.child_number = blocker.sql_child_number
 where
     blocked.snap_id between BEGIN_SNAP_ID and END_SNAP_ID
 and
@@ -95,7 +95,6 @@ group by
         block_number  => blocked.current_block#,
         row_number    => blocked.current_row#
     ),
-    blocker_sql.sql_text,
-    blocked_sql.sql_text
+    to_char(blocked_sql.sql_text)
 order by
     first_sample_id;
