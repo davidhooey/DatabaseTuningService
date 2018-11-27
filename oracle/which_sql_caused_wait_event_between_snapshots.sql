@@ -3,7 +3,7 @@ select distinct
     ash.sql_id,
     users.username,
     ash.program,
-    to_char(sql_text.sql_text) sql_text
+    dbms_lob.substr(sql_text.sql_text, 4000, 1) sql_text
 from
     dba_hist_active_sess_history ash
     left outer join
