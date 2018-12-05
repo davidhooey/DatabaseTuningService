@@ -11,6 +11,7 @@ select
     else
         'Unidentified'
     end as requested_object_name,
+    dtl.resource_associated_entity_id,
     dtl.request_mode,
     dtl.request_status,
     dowt.wait_duration_ms,
@@ -45,5 +46,7 @@ from
     sys.dm_exec_sql_text(der.sql_handle) as dest_blocked
 where
     db_name(dtl.resource_database_id) = 'ApplicationDatabase'
+and
+    dtl.resource_associated_entity_id > 0
 and
     dtl.resource_type <> 'DATABASE';
