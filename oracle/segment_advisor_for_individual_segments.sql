@@ -34,8 +34,8 @@ begin
         (
             task_name   => v_task_name,
             object_type => 'TABLE',
-            attr1       => 'OPENTEXT',
-            attr2       => 'LLCACHE',
+            attr1       => '[OWNER]',
+            attr2       => '[TABLE_NAME]',
             attr3       => null,
             attr4       => null,
             attr5       => null,
@@ -67,7 +67,7 @@ begin
                      tablespace_name, allocated_space, used_space,
                      reclaimable_space, chain_rowexcess, recommendations, c1, c2, c3
               from table(dbms_space.asa_recommendations('TRUE', 'TRUE', 'FALSE'))
-              where segment_owner = 'OPENTEXT'
+              where segment_owner = '[OWNER]'
               order by reclaimable_space desc)
     loop
         dbms_output.put_line('');
