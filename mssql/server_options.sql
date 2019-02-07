@@ -1,5 +1,13 @@
-exec sp_configure 'show advanced option', '1';
-reconfigure;
-exec sp_configure;
-exec sp_configure 'show advanced option', '0';
-reconfigure;
+select
+    name,
+    value,
+    value_in_use,
+    minimum,
+    maximum,
+    is_dynamic,
+    is_advanced,
+    description
+from
+    sys.configurations
+order by
+    name;

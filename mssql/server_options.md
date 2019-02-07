@@ -1,20 +1,23 @@
 server_options.sql
 ==================
 
-List all server options.
+Contains a row for each server-wide configuration option value in the system.
 
 
 ### Column Details
 
-Column        | Description
-------------- | -------------------------------------------------------
-name          | Name of the configuration option.
-minimum       | Minimum value of the configuration option.
-maximum       | Maximum value of the configuration option.
-config_value  | Value to which the configuration option was set using sp_configure.
-run_value     | Currently running value of the configuration option.
+Column       | Description
+------------ | -------------------------------------------------------
+name         | Name of the configuration option.
+value        | Configured value for this option.
+value_in_use | Running value currently in effect for this option.
+minimum      | Minimum value for the configuration option.
+maximum      | Maximum value for the configuration option.
+is_dynamic   | 1 = The variable that takes effect when the RECONFIGURE statement is executed.
+is_advanced  | 1 = The variable is displayed only when the show advancedoption is set.
+description  | Description of the configuration option.
 
 
 ### Required Permission
 
-ALTER SETTINGS
+Requires membership in the `public` role.
