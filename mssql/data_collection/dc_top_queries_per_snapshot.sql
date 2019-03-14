@@ -33,6 +33,7 @@ from
             qs.statement_end_offset as statement_end_offset,
             s.source_id,
             sum (qs.snapshot_execution_count) as execution_count,
+            sum (qs.snapshot_elapsed_time / 1000) as total_elapsed_time,
             sum (qs.snapshot_elapsed_time / 1000.0) / case sum (qs.snapshot_execution_count) when 0 then 1 else sum (qs.snapshot_execution_count) end as avg_elapsed_time_per_exec,
             min (snapshot_elapsed_time) min_elapsed_time,
             max (snapshot_elapsed_time) max_elapsed_time,
@@ -44,7 +45,6 @@ from
             sum (qs.snapshot_physical_reads) / case sum (qs.snapshot_execution_count) when 0 then 1 else sum (qs.snapshot_execution_count) end as avg_physical_reads_per_exec,
             sum (qs.snapshot_logical_writes) as total_logical_writes,
             sum (qs.snapshot_logical_writes) / case sum (qs.snapshot_execution_count) when 0 then 1 else sum (qs.snapshot_execution_count) end as avg_logical_writes_per_exec,
-            sum (qs.snapshot_elapsed_time / 1000) as total_elapsed_time,
             count(*) as row_count,
             count (distinct qs.creation_time) as plan_count
         from
