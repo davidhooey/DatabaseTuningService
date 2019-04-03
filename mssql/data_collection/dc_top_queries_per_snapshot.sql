@@ -1,4 +1,4 @@
-select top 100 r.* from (
+select r.* from (
 select
     top_queries.snapshot_id,
     top_queries.snapshot_time,
