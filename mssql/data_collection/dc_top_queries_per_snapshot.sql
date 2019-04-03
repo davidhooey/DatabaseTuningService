@@ -1,4 +1,4 @@
-select r.* from (
+select top 100 r.* from (
 select
     top_queries.snapshot_id,
     top_queries.snapshot_time,
@@ -21,7 +21,10 @@ select
     top_queries.avg_logical_writes_per_exec,
     top_queries.row_count,
     top_queries.plan_count,
-    stmt_text.*,
+    stmt_text.database_id,
+    stmt_text.object_id,
+    stmt_text.object_name,
+    replace(replace(stmt_text.query_text, char(13), ' '), char(10), ' ') as query_text,
     row_number() over (partition by top_queries.snapshot_id order by top_queries.avg_elapsed_time_per_exec desc) as rn
 from
     (
