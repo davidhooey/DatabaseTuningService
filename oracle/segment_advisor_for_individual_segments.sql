@@ -1,15 +1,34 @@
+-------------------------------------------------------------------------------
+--     NAME
+-- 	       segment_advisor_for_individual_segments.sql
 --
--- Segment Advisor for Individual Segments
+--     DESCRIPTION
+--         SQL*Plus command file to run the Segment Advisor for a set of
+--         individual segments in a schema.
 --
-
--- 1. Replace all occurances of [OWNER] with the owner of the segments.
--- 2. Replace [TABLE_NAME] or [INDEX_NAME] with the segment to be analyzed.
+--     NOTES
+--         Execute the script as SYSTEM. The results will be written to
+--         segment_advisor_for_individual_segments.out.
+--
+--         sqlplus system @segment_advisor_for_individual_segments.sql
+--
+--     REQUIREMENTS
+--         1. Replace all occurances of [OWNER] with the owner of the segments.
+--
+--         2. Replace [TABLE_NAME] or [INDEX_NAME] with the segment to be
+--            analyzed.
+--
+--     HISTORY
+--         David Hooey - 2019-12-15
+-------------------------------------------------------------------------------
 
 set echo off
 set feedback off
 set verify off
 set linesize 80
 set serveroutput on size unlimited
+
+spool segment_advisor_for_individual_segments.out
 
 declare
     v_task_name   varchar2(100);
@@ -91,3 +110,7 @@ begin
     dbms_advisor.delete_task(v_task_name);
 end;
 /
+
+spool off;
+
+quit;
