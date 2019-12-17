@@ -1,6 +1,6 @@
 -------------------------------------------------------------------------------
 --     NAME
--- 	       statistics_advisor.sql
+--         statistics_advisor.sql
 --
 --     DESCRIPTION
 --         SQL*Plus command file to run the Statistics Advisor for all segments
