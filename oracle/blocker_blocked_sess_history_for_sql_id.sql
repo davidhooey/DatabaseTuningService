@@ -51,6 +51,7 @@ from
     inner join
     dba_hist_active_sess_history blocked
         on blocker.session_id = blocked.blocking_session
+        and blocker.session_serial# = blocked.blocking_session_serial#
     inner join
     sys.obj$ sys_obj
         on sys_obj.obj# = blocked.current_obj#
