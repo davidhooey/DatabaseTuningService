@@ -1,6 +1,6 @@
 -------------------------------------------------------------------------------
 -- NAME
---     statistics.sql
+--     statistics11g.sql
 --
 -- DESCRIPTION
 --     SQL*Plus command file to output the schema statistics for a schema.
