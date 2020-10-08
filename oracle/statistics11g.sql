@@ -14,7 +14,7 @@
 --     table_histograms.out
 --     index_statistics.out
 --
---     sqlplus SchemaOwner @statistics.sql
+--     sqlplus SchemaOwner @statistics11g.sql
 --
 -- REQUIREMENTS
 --     Oracle 11g and later.
