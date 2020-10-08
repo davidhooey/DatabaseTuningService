@@ -16,6 +16,9 @@
 --
 --     sqlplus SchemaOwner @statistics.sql
 --
+-- REQUIREMENTS
+--     Oracle 12c and later.
+--
 -- HISTORY
 --     David Hooey - 2020-10-08
 -------------------------------------------------------------------------------
