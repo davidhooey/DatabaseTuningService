@@ -1,23 +1,32 @@
 select
-    blocking_locks.pid                       as blocking_pid,
-    blocking_activity.usename                as blocking_user,
-    blocking_activity.state                  as blocking_state,
-    blocking_activity.client_addr            as blocking_ip,
-    blocking_activity.client_hostname        as blocking_hostname,
-    blocking_activity.xact_start             as blocking_xact_start,
-    age(now(), blocking_activity.xact_start) as blocking_xact_age,
-    blocking_activity.query                  as blocking_sql,
-    ' -> '                                   as is_blocking,
-    blocked_locks.pid                        as blocked_pid,
-    blocked_activity.usename                 as blocked_user,
-    blocked_activity.state                  as blocked_state,
-    blocked_activity.client_addr             as blocked_ip,
-    blocked_activity.client_hostname         as blocked_hostname,
-    blocked_activity.xact_start              as blocked_xact_start,
-    blocked_activity.query_start             as blocked_query_start,
-    age(now(), blocked_activity.xact_start)  as blocked_xact_age,
-    age(now(), blocked_activity.query_start) as blocked_query_age,
-    blocked_activity.query                   as blocked_sql
+    blocking_locks.pid as blocking_pid,
+    blocking_activity.usename as blocking_user,
+    blocking_activity.state as blocking_state,
+    blocking_activity.client_addr as blocking_ip,
+    blocking_activity.client_hostname as blocking_hostname,
+    blocking_activity.xact_start as blocking_xact_start,
+    ((date_part('day', now()::timestamp - blocking_activity.xact_start) * 24 +
+     date_part('hour', now()::timestamp - blocking_activity.xact_start)) * 60 +
+     date_part('minute', now()::timestamp - blocking_activity.xact_start)) * 60 +
+     date_part('second', now()::timestamp - blocking_activity.xact_start) as blocking_xact_secs,
+    blocking_activity.query as blocking_sql,
+    ' -> ' as is_blocking,
+    blocked_locks.pid as blocked_pid,
+    blocked_activity.usename as blocked_user,
+    blocked_activity.state as blocked_state,
+    blocked_activity.client_addr as blocked_ip,
+    blocked_activity.client_hostname as blocked_hostname,
+    blocked_activity.xact_start as blocked_xact_start,
+    blocked_activity.query_start as blocked_query_start,
+    ((date_part('day', now()::timestamp - blocked_activity.xact_start) * 24 +
+     date_part('hour', now()::timestamp - blocked_activity.xact_start)) * 60 +
+     date_part('minute', now()::timestamp - blocked_activity.xact_start)) * 60 +
+     date_part('second', now()::timestamp - blocked_activity.xact_start) as blocked_xact_secs,
+    ((date_part('day', now()::timestamp - blocked_activity.query_start) * 24 +
+     date_part('hour', now()::timestamp - blocked_activity.query_start)) * 60 +
+     date_part('minute', now()::timestamp - blocked_activity.query_start)) * 60 +
+     date_part('second', now()::timestamp - blocked_activity.query_start) as blocked_query_secs,
+    blocked_activity.query as blocked_sql
 from
     pg_catalog.pg_locks blocked_locks
     join
@@ -40,4 +49,6 @@ from
     pg_catalog.pg_stat_activity blocking_activity
         on blocking_activity.pid = blocking_locks.pid
 where
-    not blocked_locks.granted;
+    not blocked_locks.granted
+order by
+    blocked_query_secs desc;
