@@ -1,6 +1,7 @@
 select
     blocking_locks.pid                       as blocking_pid,
     blocking_activity.usename                as blocking_user,
+    blocking_activity.state                  as blocking_state,
     blocking_activity.client_addr            as blocking_ip,
     blocking_activity.client_hostname        as blocking_hostname,
     blocking_activity.xact_start             as blocking_xact_start,
@@ -9,6 +10,7 @@ select
     ' -> '                                   as is_blocking,
     blocked_locks.pid                        as blocked_pid,
     blocked_activity.usename                 as blocked_user,
+    blocked_activity.state                  as blocked_state,
     blocked_activity.client_addr             as blocked_ip,
     blocked_activity.client_hostname         as blocked_hostname,
     blocked_activity.xact_start              as blocked_xact_start,
