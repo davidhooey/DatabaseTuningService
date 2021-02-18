@@ -1,5 +1,6 @@
 # Shared Buffers
 
+The shared buffers increases performance by caching pages and reducing physical IO.
 
 ## Current Size
 
