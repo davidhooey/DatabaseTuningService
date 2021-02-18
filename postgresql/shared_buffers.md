@@ -47,3 +47,15 @@ idx_blks_read |156
 idx_blks_hit  |897593
 idx_hit_ratio |99.9826
 ```
+
+### Shared Buffers for Workload
+
+1. Determine current shared buffers performance data by querying
+   `pg_statio_user_tables`.
+
+2. Perform workload.
+
+3. Determine updated shared buffers performance data by querying
+   `pg_statio_user_tables`.
+
+4. Calculate the difference.
