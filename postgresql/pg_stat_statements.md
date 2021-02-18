@@ -7,69 +7,68 @@
 1. Edit `postgresql.conf` and enable the `pg_stat_statements` extension, and
    set parameters if the defaults values are not sufficient.
 
-```ini
-shared_preload_libraries = 'pg_stat_statements'
+    ```ini
+    shared_preload_libraries = 'pg_stat_statements'
 
-# Default parameters values.
-pg_stat_statements.max = 5000
-pg_stat_statements.track = top
-pg_stat_statements.track_utility = on
-pg_stat_statements.track_planning = off
-pg_stat_statements.save = on
-```
+    # Default parameters values.
+    pg_stat_statements.max = 5000
+    pg_stat_statements.track = top
+    pg_stat_statements.track_utility = on
+    pg_stat_statements.track_planning = off
+    pg_stat_statements.save = on
+    ```
 
-* `pg_stat_statements.max` (integer)
-  * The maximum number of statements tracked by the module.
-  * Default: `5000`
-* `pg_stat_statements.track` (enum)
-  * Controls which statements are counted by the module.
-  * `top`
-    * Track top-level statements (those issued directly by clients).
-  * `all`
-    * Track nested statements (such as statements invoked within functions).
-  * `none`
-    * Disable statement statistics collection.
-  * Default: `top`
-  * Only superusers can change this setting.
-* `pg_stat_statements.track_utility` (boolean)
-  * Controls whether utility commands are tracked by the module. Utility
-    commands are all those other than SELECT, INSERT, UPDATE and DELETE.
-  * Default: `on`
-  * Only superusers can change this setting.
-* `pg_stat_statements.track_planning` (boolean)
-  * Controls whether planning operations and duration are tracked by the
-    module. Enabling this parameter may incur a noticeable performance penalty,
-    especially when a fewer kinds of queries are executed on many concurrent
-    connections.
-  * Default: `off`
-  * Only superusers can change this setting.
-* `pg_stat_statements.save` (boolean)
-  * Specifies whether to save statement statistics across server shutdowns. If
-    it is `off` then statistics are not saved at shutdown nor reloaded at
-    server start.
-  * Default: `on`
-  * This parameter can only be set in the `postgresql.conf` file or on the
-    server command line.
+    * `pg_stat_statements.max` (integer)
+      * The maximum number of statements tracked by the module.
+      * Default: `5000`
+    * `pg_stat_statements.track` (enum)
+      * Controls which statements are counted by the module.
+      * `top`
+        * Track top-level statements (those issued directly by clients).
+      * `all`
+        * Track nested statements (such as statements invoked within functions).
+      * `none`
+        * Disable statement statistics collection.
+      * Default: `top`
+      * Only superusers can change this setting.
+    * `pg_stat_statements.track_utility` (boolean)
+      * Controls whether utility commands are tracked by the module. Utility
+        commands are all those other than SELECT, INSERT, UPDATE and DELETE.
+      * Default: `on`
+      * Only superusers can change this setting.
+    * `pg_stat_statements.track_planning` (boolean)
+      * Controls whether planning operations and duration are tracked by the
+        module. Enabling this parameter may incur a noticeable performance penalty,
+        especially when a fewer kinds of queries are executed on many concurrent
+        connections.
+      * Default: `off`
+      * Only superusers can change this setting.
+    * `pg_stat_statements.save` (boolean)
+      * Specifies whether to save statement statistics across server shutdowns. If
+        it is `off` then statistics are not saved at shutdown nor reloaded at
+        server start.
+      * Default: `on`
+      * This parameter can only be set in the `postgresql.conf` file or on the
+        server command line.
 
 2. Restart PostgreSQL.
 
-```bash
-pg_ctl restart -D /path_to_pgdata/data
-```
+    ```bash
+    pg_ctl restart -D /path_to_pgdata/data
+    ```
 
 3. Create the extension.
 
-```sql
-create extension pg_stat_statements;
-```
+    ```sql
+    create extension pg_stat_statements;
+    ```
 
 ## Querying
 
 Statements are collected in `pg_stat_statements` with their performance data.
 
-Columns:
+### Columns:
 
-```text
 `userid` OID of user who executed the statement
 
 `dbid` OID of database in which the statement was executed
@@ -115,7 +114,6 @@ Columns:
 `blk_read_time` Total time the statement spent reading blocks, in milliseconds (if  [track_io_timing](https://www.postgresql.org/docs/10/runtime-config-statistics.html#GUC-TRACK-IO-TIMING)  is enabled, otherwise zero)
 
 `blk_write_time` Total time the statement spent writing blocks, in milliseconds (if  [track_io_timing](https://www.postgresql.org/docs/10/runtime-config-statistics.html#GUC-TRACK-IO-TIMING)  is enabled, otherwise zero)
-```
 
 Show queries from a particular database.
 
@@ -161,9 +159,9 @@ blk_read_time       | 0.0
 blk_write_time      | 0.0
 ```
 
-### Functions
+## Functions
 
-#### `pg_stat_statements_reset()`
+### `pg_stat_statements_reset()`
 
 Discards all statistics gathered so far by `pg_stat_statements`. By default,
 this function can only be executed by superusers.
@@ -172,7 +170,7 @@ this function can only be executed by superusers.
 select pg_stat_statements_reset()
 ```
 
-#### `pg_stat_statements(showtext boolean)`
+### `pg_stat_statements(showtext boolean)`
 
 The `pg_stat_statements` view is defined in terms of a function also named
 `pg_stat_statements`. It is possible for clients to call the
