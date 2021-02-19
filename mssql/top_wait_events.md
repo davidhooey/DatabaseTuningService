@@ -15,11 +15,7 @@ hours_sample            | Hours since server startup.
 wait_type               | The name of the wait event.
 wait_time_hours         | Accumulated hours waiting for this event.
 per_core_per_hour       | Accumulated hours waiting per CPU core for this event.
-signal_wait_time_hours  | Amount of time any request waited after being
-                        | signaled that the resource was freed. A high
-                        | signal wait time is indicative of CPU issues in that
-                        | the thread still had to wait for CPU assignment even
-                        | after the resource being waited on was freed up.
+signal_wait_time_hours  | Amount of time any request waited after being signaled that the resource was freed. A high signal wait time is indicative of CPU issues in that the thread still had to wait for CPU assignment even after the resource being waited on was freed up.
 percent_signal_waits    | Percentage of signal waits.
 number_of_waits         | Cumulative number of tasks that have registered this wait.
 avg_ms_per_wait         | Average ms per wait.
