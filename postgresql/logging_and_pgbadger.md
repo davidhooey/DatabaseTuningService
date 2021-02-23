@@ -81,6 +81,14 @@ pg_ctl -D /var/lib/pgsql/10/data stop
 pg_ctl -D /var/lib/pgsql/10/data start
 ```
 
+### Log Compression
+
+The following cron job can be run nightly to compress logs files older than today.
+
+```bash
+0 0 * * * for f in $(find /path_to_logs/ -mtime +0 -name "postgresql_*.log"); do gzip -9 -f  $f; done
+```
+
 ## Install pgBadger
 
 1. sudo yum install perl-devel
