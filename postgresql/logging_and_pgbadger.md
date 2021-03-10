@@ -47,7 +47,7 @@ logging_collector = 'on'
 ## Configure auto_explain
 
 In the `postgresql.conf` enable the `auto_explain` module by adding it to the
-`shared_preload_libraries` setting, as configure the `auto_explain` settings.
+`shared_preload_libraries` setting, and configure the `auto_explain` settings.
 
 ```conf
 shared_preload_libraries = 'auto_explain'
