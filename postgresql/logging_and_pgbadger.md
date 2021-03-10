@@ -118,7 +118,7 @@ pgbadger --dbname cs16211 --top 50 --title cs16211 --outdir /var/lib/pgsql/10/pg
 2021-02-12 16:36:26 EST [9501]: [26] user=cs16211,db=cs16211,app=DBeaver 7.3.4 - SQLEditor <Script-16.sql>,client=10.2.72.178 LOG:  process 9501 still waiting for ShareLock on transaction 1013253691 after 1000.116 ms
 ```
 
-### Explain Plan
+### Query Plan
 
 ```log
 2021-02-12 16:24:14 EST [7926]: [541] user=cs16211,db=cs16211,app=[unknown],client=10.5.102.141 LOG:  duration: 0.052 ms  plan:
