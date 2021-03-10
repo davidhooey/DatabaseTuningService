@@ -1,5 +1,7 @@
 # pg_stat_statements
 
+The pg_stat_statements module enables tracking of SQL statements executed by the server.
+
 [PostgreSQL: Documentation: pg_stat_statements](https://www.postgresql.org/docs/current/pgstatstatements.html)
 
 ## Enabling
