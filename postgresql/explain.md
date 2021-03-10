@@ -1,6 +1,6 @@
 # Explain
 
-Generating explain plans.
+Generating query plans.
 
 ## Options
 
@@ -20,7 +20,7 @@ FORMAT  { TEXT | XML | JSON | YAML } Default: TEXT
 
 ## EXPLAIN
 
-Generates execution plan based on statistics only.
+Generates query plan based on statistics only.
 
 ```sql
 explain select * from dauditnewcore order by eventid
@@ -34,7 +34,7 @@ Index Scan using dauditnewcore_primary on dauditnewcore  (cost=0.29..2838.20 row
 
 ## EXPLAIN ANALYZE
 
-Runs the query and displays the execution plan along with estimate and actual statistics.
+Runs the query and displays the query plan along with estimate and actual statistics.
 
 ```sql
 explain analyze select * from dauditnewcore order by eventid
@@ -60,7 +60,7 @@ rollback;
 
 ## EXPLAIN ANALYZE BUFFERS
 
-Generates the execution plan along with estimate, actual and buffer reads.
+Generates the query plan along with estimate, actual and buffer reads.
 
 ```sql
 explain (analyze, buffers) select * from dauditnewcore order by eventid
@@ -95,8 +95,9 @@ Execution time: 8.135 ms
   * `1802.58` estimated cost to return the last row.
   * `rows=63158` estimated number of rows.
   * `with=721` estimated average row width in KB.
-  * Times of upper  level nodes include the times of the lower level nodes.
 * `actual time=11.897..3102.066 rows=63154 loops=1`
-  * `11.897 + 3102.066 = Planning time + Execution time` if statistics are accurate.
+  * `11.897` time in ms to return the first row.
+  * `3102.066` time in ms to return the last row.
   * `rows=63154` the true number of rows.
   * `loops=1` number of times the sub plan was executed. Multiple with the last time value for total time.
+* Times of upper  level nodes include the times of the lower level nodes.
