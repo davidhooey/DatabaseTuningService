@@ -20,6 +20,8 @@ latest statistics for frequently updated tables.
 The auto vacuum daemon relies on the statistics collector to determine when to
 vacuum.
 
+[PostgreSQL: Documentation: Routine Vacuuming](https://www.postgresql.org/docs/13/routine-vacuuming.html)
+
 ## Enabling
 
 Ensure the statistics collector setting is on. The statistics collector updates
@@ -84,6 +86,8 @@ select reloptions from pg_class where relname = 'table_name';
 ```
 
 ## Monitoring
+
+[PostgreSQL: Documentation: The Statistics Collector](https://www.postgresql.org/docs/9.3/monitoring-stats.html#PG-STATIO-ALL-TABLES-VIEW)
 
 ### Dead Rows
 
