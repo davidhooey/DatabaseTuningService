@@ -2,6 +2,7 @@
 
 The query planner requires table level statistics in order to make good query
 plans.
+The auto vacuum process will automatically generate statistics.
 
 ## Updating Statistics
 
