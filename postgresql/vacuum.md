@@ -153,6 +153,36 @@ order by
 
 The `pg_stat_progress_vacuum` shows all the current vacuum processes.
 
+[PostgreSQL: Documentation: Progress Reporting](https://www.postgresql.org/docs/current/progress-reporting.html#VACUUM-PROGRESS-REPORTING)
+
 ```sql
 select * from  pg_stat_progress_vacuum
+```
+
+### Manual Vacuum
+
+[PostgreSQL: Documentation: VACUUM](https://www.postgresql.org/docs/13/sql-vacuum.html)
+
+Vacuum all tables.
+
+```sql
+vacuum
+```
+
+Vacuum all tables and update statistics.
+
+```sql
+vacuum analyze
+```
+
+Vacuum single table.
+
+```sql
+vacuum table_name
+```
+
+Vacuum and reclaim all empty space (locks table).
+
+```sql
+vacuum full
 ```
