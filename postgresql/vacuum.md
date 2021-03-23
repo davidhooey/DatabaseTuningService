@@ -3,8 +3,8 @@
 PostgreSQL uses multi-version concurrency control (MVCC) to ensure data remains
 consistent in high-concurreny environments. Each transaction operates on its
 own snapshot of the database at the point in time in began, which means
-outdated data cannot be deleted right away. The deleted rows are marcked as a
-dead rows which are cleaned up by the vacuuming process.
+outdated data cannot be deleted right away. Deleted rows are marked as dead
+rows which are cleaned up by the vacuuming process.
 
 Vacuuming optimizes performance by:
 
