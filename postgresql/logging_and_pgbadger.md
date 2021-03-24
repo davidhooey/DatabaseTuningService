@@ -112,12 +112,6 @@ pgbadger --dbname cs16211 --top 50 --title cs16211 --outdir /var/lib/pgsql/10/pg
 2021-02-12 16:24:14 EST [7926]: [539] user=cs16211,db=cs16211,app=[unknown],client=10.5.102.141 LOG:  duration: 0.104 ms  bind PGCursor_0x7f27049e8570: UPDATE WorkerStatus SET AgentType = $1, LastUpdate = $2, LastStatus = $3, StatusStr = $4, Counter = $5  WHERE WorkerID = $6
 ```
 
-### Lock Waits
-
-```log
-2021-02-12 16:36:26 EST [9501]: [26] user=cs16211,db=cs16211,app=DBeaver 7.3.4 - SQLEditor <Script-16.sql>,client=10.2.72.178 LOG:  process 9501 still waiting for ShareLock on transaction 1013253691 after 1000.116 ms
-```
-
 ### Query Plan
 
 ```log
@@ -133,4 +127,37 @@ pgbadger --dbname cs16211 --top 50 --title cs16211 --outdir /var/lib/pgsql/10/pg
             ->  Bitmap Index Scan on workerstatus_1  (cost=0.00..20.26 rows=1 width=0) (actual time=0.019..0.019 rows=1 loops=1)
                   Index Cond: ((workerstatus.workerid)::text = 'Worker_monitoringagent_3099_002'::text)
                   Buffers: shared hit=3
+```
+
+### Autovacuum
+
+```log
+2021-03-24 13:00:27 EDT [11144]: [2] LOG:  automatic vacuum of table "cs1628.public.agentschedule": index scans: 1
+        pages: 0 removed, 2 remain, 0 skipped due to pins, 0 skipped frozen
+        tuples: 60 removed, 20 remain, 0 are dead but not yet removable, oldest xmin: 1100844226
+        buffer usage: 104 hits, 0 misses, 2 dirtied
+        avg read rate: 0.000 MB/s, avg write rate: 22.877 MB/s
+        system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2021-03-24 13:00:27 EDT [11144]: [3] LOG:  automatic analyze of table "cs1628.public.agentschedule" system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.02 s
+```
+
+### Lock Waits
+
+```log
+2021-02-12 16:36:26 EST [9501]: [26] user=cs16211,db=cs16211,app=DBeaver 7.3.4 - SQLEditor <Script-16.sql>,client=10.2.72.178 LOG:  process 9501 still waiting for ShareLock on transaction 1013253691 after 1000.116 ms
+```
+
+### Checkpoint
+
+```log
+2021-03-24 13:07:20 EDT [1822]: [7247] LOG:  checkpoint starting: time
+2021-03-24 13:07:40 EDT [1822]: [7248] LOG:  checkpoint complete: wrote 200 buffers (0.1%); 0 WAL file(s) added, 0 removed, 0 recycled; write=20.050 s, sync=0.001 s, total=20.057 s; sync files=125, longest=0.000 s, average=0.000 s; distance=2513 kB, estimate=3055 kB
+```
+
+### Connect/Disconnect
+
+```log
+2021-03-24 13:10:06 EDT [12615]: [1] user=[unknown],db=[unknown],app=[unknown],client=10.5.102.72 LOG:  connection received: host=10.5.102.72 port=48880
+2021-03-24 13:10:06 EDT [12615]: [2] user=pghero,db=postgres,app=[unknown],client=10.5.102.72 LOG:  connection authorized: user=pghero database=postgres
+2021-03-24 13:10:06 EDT [12614]: [28] user=pghero,db=postgres,app=bin/rake,client=10.5.102.72 LOG:  disconnection: session time: 0:00:00.091 user=pghero database=postgres host=10.5.102.72 port=48878
 ```
