@@ -31,17 +31,27 @@ analyze verbose dauditnewcore (eventid, dataid)
 
 ## default_statistics_target
 
-Sets the maximum number of entries for the `most_common_vals` and
-`histogram_bounds` or each column. The default is `100`. Raising the limit may
-allow more accurate query planner estimates, however statistics generation time
-will be increased.
+Indicates how many values are stored in the list of most common values and
+indicates the number of rows to be inspected by ANALYZE.
+
+Raising the limit may allow more accurate query planner estimates particularly
+for columns with irregular data distributions. More space is used to store the
+statistic and slightly more time to compute.
+
+The default is 100 with a maximum of 10,000.
+
+The number of rows to be analyzed is determine by:
+
+```
+300 * default_statistics_target
+```
 
 [PostgreSQL: Documentation: Query Planning](https://www.postgresql.org/docs/13/runtime-config-query.html#GUC-DEFAULT-STATISTICS-TARGET)
 
-Explicitly set the number of distinct values for a column.
+Explicitly set statistics target value for a column.
 
 ```sql
-alter table dtreecore alter column subtype set (n_distinct = 500)
+alter table dtreecore alter column subtype set statistics 1000;
 ```
 
 Viewing column settings.
@@ -50,7 +60,7 @@ Viewing column settings.
 select
     c.relname,
     a.attname,
-    a.attoptions
+    a.attstattarget
 from
     pg_class c
     inner join
