@@ -1,27 +1,27 @@
 select
-    des.program_name,
-    des.login_name,
+    der.session_id,
+    der.status,
+    der.blocking_session_id,
+    der.total_elapsed_time total_elapsed_time_ms,
+    der.total_elapsed_time/1000 total_elapsed_time_sec,
+    der.total_elapsed_time/1000/60 total_elapsed_time_min,
+    der.cpu_time,
+    der.reads,
+    der.writes,
+    der.logical_reads,
     des.host_name,
     dec.client_net_address,
-    der.session_id,
-    der.database_id,
+    des.login_name,
+    des.program_name,
+    db_name(der.database_id) db_name,
     der.request_id,
     der.transaction_id,
-    der.status,
-    der.sql_handle,
-    der.plan_handle,
-    der.blocking_session_id,
     der.wait_type,
     der.wait_time,
     der.last_wait_type,
     der.wait_resource,
     der.open_transaction_count,
     der.open_resultset_count,
-    der.cpu_time,
-    der.total_elapsed_time,
-    der.reads,
-    der.writes,
-    der.logical_reads,
     der.transaction_isolation_level,
     case des.transaction_isolation_level
         when 0 then 'Unspecified'
@@ -33,8 +33,10 @@ select
     end as transaction_isolation_level_text,
     der.row_count,
     dest.objectid,
-    dest.text,
-    deqp.query_plan
+    der.sql_handle,
+    der.plan_handle,
+    dest.text query_text,
+    deq_.query_plan
 from
     sys.dm_exec_connections dec
     inner join
@@ -47,9 +49,5 @@ from
     sys.dm_exec_sql_text(der.sql_handle) as dest
     cross apply
     sys.dm_exec_query_plan(der.plan_handle) as deqp
-where
-    -- Activity by application
-    des.program_name = 'Content Server Core C++ Components'
-    -- Query
-    --lower(dest.text) like '%search string%'
-go
+order by
+    der.total_elapsed_time desc;
