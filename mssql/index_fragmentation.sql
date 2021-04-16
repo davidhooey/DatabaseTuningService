@@ -32,7 +32,7 @@ select
         ' reorganize;'
     end as recommendation
 from
-    sys.dm_db_index_physical_stats(db_id(), null, null, null, 'LIMITED') ddips
+    sys.dm_db_index_physical_stats(db_id(), null, null, null, 'DETAILED') ddips
     inner join
     sys.indexes i
         on ddips.object_id = i.object_id

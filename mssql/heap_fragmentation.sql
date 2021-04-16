@@ -17,7 +17,7 @@ select
         object_name(ddips.object_id, db_id()) +
         ' rebuild;' as recommendation
 from
-    sys.dm_db_index_physical_stats(db_id(), null, null, null, 'LIMITED') ddips
+    sys.dm_db_index_physical_stats(db_id(), null, null, null, 'DETAILED') ddips
 where
     ddips.index_type_desc = 'HEAP'
 and
