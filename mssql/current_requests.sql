@@ -36,7 +36,7 @@ select
     der.sql_handle,
     der.plan_handle,
     dest.text query_text,
-    deq_.query_plan
+    deqp.query_plan
 from
     sys.dm_exec_connections dec
     inner join
