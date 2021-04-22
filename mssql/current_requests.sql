@@ -1,4 +1,5 @@
 select
+    getdate() time_now,
     der.session_id,
     der.status,
     der.blocking_session_id,

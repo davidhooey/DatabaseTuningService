@@ -7,6 +7,7 @@ View requests (queries) currently executing.
 
 Column                           | Description
 -------------------------------- | --------------------------------------------
+time_now                         | Time this report is generated.
 session_id                       | ID of the session which this request is related.
 status                           | Request status, Background, Running, Runnable, Sleeping, Suspended.
 blocking_session_id              | ID of the session that is blocking this request.
