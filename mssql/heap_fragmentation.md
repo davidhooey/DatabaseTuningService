@@ -9,6 +9,9 @@ row.
 SQL Server 2008 introduced the `alter table tableName rebuild;` statement to
 reduce heap fragmentation.
 
+If Enterprise Edition is used, online rebuilds are supported with
+`alter table tableName rebuild with (online = on);`.
+
 
 ### Column Details
 
