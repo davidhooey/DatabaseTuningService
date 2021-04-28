@@ -3,6 +3,19 @@ select
     der.session_id,
     der.status,
     der.blocking_session_id,
+    substring(
+        dest.text,
+        (deqs.statement_start_offset/2)+1,
+        ((
+            case deqs.statement_end_offset
+            when -1 then
+                datalength(dest.text)
+            else
+                deqs.statement_end_offset
+            end - deqs.statement_start_offset
+        )/2) + 1
+    ) as query_text,
+    deqp.query_plan,
     der.total_elapsed_time total_elapsed_time_ms,
     der.total_elapsed_time/1000 total_elapsed_time_sec,
     der.total_elapsed_time/1000/60 total_elapsed_time_min,
@@ -35,9 +48,7 @@ select
     der.row_count,
     dest.objectid,
     der.sql_handle,
-    der.plan_handle,
-    dest.text query_text,
-    deqp.query_plan
+    der.plan_handle
 from
     sys.dm_exec_connections dec
     inner join
@@ -50,5 +61,8 @@ from
     sys.dm_exec_sql_text(der.sql_handle) as dest
     cross apply
     sys.dm_exec_query_plan(der.plan_handle) as deqp
+    inner join
+    sys.dm_exec_query_stats deqs
+        on deqs.sql_handle = der.sql_handle
 order by
     der.total_elapsed_time desc;

@@ -11,6 +11,8 @@ time_now                         | Time this report is generated.
 session_id                       | ID of the session which this request is related.
 status                           | Request status, Background, Running, Runnable, Sleeping, Suspended.
 blocking_session_id              | ID of the session that is blocking this request.
+query_text                       | Text of the SQL query.
+query_plan                       | Query plan in XML format.
 total_elapsed_time_ms            | Total elapsed time in ms since the request arrived.
 total_elapsed_time_sec           | Total elapsed time in seconds since the request arrived.
 total_elapsed_time_min           | Total elapsed time in minutes since the request arrived.
@@ -37,8 +39,6 @@ row_count                        | Number of rows returned to the client for thi
 objectid                         | ID of the object.
 sql_handle                       | SQL handle for this request's SQL.
 plan_handle                      | Plan handle for this requests's SQL execution plan.
-query_text                       | Text of the SQL query.
-query_plan                       | Query plan in XML format.
 
 
 ### Required Permission
