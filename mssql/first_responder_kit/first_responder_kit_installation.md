@@ -29,6 +29,8 @@ scheduled to run to store performance data in to a set of tables.
 
 ## Collect Performance Data
 
+### Collecting
+
 1. Create a new database named `FirstResponderKit`.
 
 2. Create a SQL Server Agent job that runs the following statement every 15
@@ -50,3 +52,60 @@ scheduled to run to store performance data in to a set of tables.
 
 3. As the stored procedure is run every 15 mins, it will log the data into
    tables in the FirstResponderKit database.
+
+## Cleanup
+
+The following procedure can be created within the `FirstResponderKit` database
+to remove old data from the `Blitz*` table based on the number of days in the
+past. The default is 14 days.
+
+1. Create this procedure within the `FirstResponderKit` database.
+
+   ```sql
+   --
+   -- sp_BlitzCleanup
+   --
+   -- Removes old data from the Blitz* tables.
+   --
+   -- Parameters:
+   --
+   --    @retention_days
+   --        Removes old data from the Blitz* tables (default 14 days).
+   --
+   -- Example:
+   --     execute sp_BlitzCleanup
+   --         @retention_days = 30;
+
+   if object_id('dbo.sp_BlitzCleanup') is null
+      exec ('create procedure dbo.sp_BlitzCleanup as return 0;');
+   go
+
+   alter procedure dbo.sp_BlitzCleanup
+      @retention_days int = 14
+   with recompile
+   as
+      delete from dbo.BlitzCache
+      where CheckDate < dateadd(day, datediff(day, 0, getdate()), -@retention_days);
+
+      delete from dbo.BlitzFirst
+      where CheckDate < dateadd(day, datediff(day, 0, getdate()), -@retention_days);
+
+      delete from dbo.BlitzFirst_FileStats
+      where CheckDate < dateadd(day, datediff(day, 0, getdate()), -@retention_days);
+
+      delete from dbo.BlitzFirst_PerfmonStats
+      where CheckDate < dateadd(day, datediff(day, 0, getdate()), -@retention_days);
+
+      delete from dbo.BlitzFirst_WaitStats
+      where CheckDate < dateadd(day, datediff(day, 0, getdate()), -@retention_days);
+
+      delete from dbo.BlitzWho
+      where CheckDate < dateadd(day, datediff(day, 0, getdate()), -@retention_days);
+   go
+   ```
+
+2. Create a scheduled job to execution the procedure on a nightly bassis.
+
+   ```sql
+   execute dbo.sp_BlitzCleanup @retention_days = 14;
+   ```
