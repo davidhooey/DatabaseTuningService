@@ -104,7 +104,7 @@ past. The default is 14 days.
    go
    ```
 
-2. Create a scheduled job to execution the procedure on a nightly bassis.
+2. Create a scheduled job to execute the procedure on a nightly bassis.
 
    ```sql
    execute dbo.sp_BlitzCleanup @retention_days = 14;
