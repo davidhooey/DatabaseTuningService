@@ -29,8 +29,6 @@ scheduled to run to store performance data in to a set of tables.
 
 ## Collect Performance Data
 
-### Collecting
-
 1. Create a new database named `FirstResponderKit`.
 
 2. Create a SQL Server Agent job that runs the following statement every 15
