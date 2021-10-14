@@ -4,7 +4,7 @@ select
     des.host_name,
     dec.client_net_address,
     des.session_id,
-    des.database_id -- SQL Server 2012,
+    des.database_id, -- SQL Server 2012
     des.status,
     des.cpu_time,
     des.memory_usage,
