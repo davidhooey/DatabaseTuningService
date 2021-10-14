@@ -3,7 +3,7 @@ use ApplicationDatabase;
 select
     (user_seeks + user_scans) * avg_total_user_cost * (avg_user_impact * 0.01) as index_advantage,
     dbmigs.last_user_seek,
-    dbmid.statement as table,
+    dbmid.statement as "table",
     dbmid.equality_columns,
     dbmid.inequality_columns,
     dbmid.included_columns,
