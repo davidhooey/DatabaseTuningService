@@ -13,13 +13,15 @@ from
             e.time_waited / 100 time_secs
         from
             v$system_event e
-            join v$event_name n on n.name = e.event
+            join
+            v$event_name n
+                on n.name = e.event
         where
             n.wait_class <> 'Idle'
         and
             time_waited > 0
 
-        UNION
+        union
 
         select
             'server CPU',
@@ -30,4 +32,4 @@ from
             stat_name in ('background cpu time', 'DB CPU' )
     )
 order by
-    time_secs DESC;
+    time_secs desc;
