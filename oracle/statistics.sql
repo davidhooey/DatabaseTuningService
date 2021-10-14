@@ -194,7 +194,7 @@ from
     user_tab_histograms
 order by
     table_name,
-    column_name
+    column_name,
     endpoint_number;
 
 spool off
