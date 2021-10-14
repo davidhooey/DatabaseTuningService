@@ -17,7 +17,7 @@ and a cached `plan_handle`.
    cached query.
 ```sql
 select
-	deqs.plan_handle,
+    deqs.plan_handle,
     dest.text,
     deqp.query_plan
 from
