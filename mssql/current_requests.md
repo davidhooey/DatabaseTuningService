@@ -21,7 +21,6 @@ reads                            | Number of disk reads performed by this reques
 writes                           | Number of disk writes performed by this request.
 logical_reads                    | Number of logical reads performed by this request.
 host_name                        | Name of the client workstation.
-client_net_address               | IP address of the client workstation.
 login_name                       | SQL Server login used for this execution.
 program_name                     | Client program that initiated the request.
 db_name                          | Name of database the request is executing against.
