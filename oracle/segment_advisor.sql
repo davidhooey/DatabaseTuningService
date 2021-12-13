@@ -1,6 +1,6 @@
 -------------------------------------------------------------------------------
 --     NAME
--- 	       segment_advisor.sql
+--         segment_advisor.sql
 --
 --     DESCRIPTION
 --         SQL*Plus command file to run the Segment Advisor for all segments
