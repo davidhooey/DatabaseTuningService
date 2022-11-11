@@ -1,9 +1,7 @@
-use DatabaseName;
-
 select
     q.query_id,
     qp.plan_id,
-    count(*) plan_count
+    count(*) plan_count,
     qt.query_sql_text
 from
     sys.query_store_plan qp
