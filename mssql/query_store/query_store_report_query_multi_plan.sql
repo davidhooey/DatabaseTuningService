@@ -1,3 +1,5 @@
+use DatabaseName;
+
 select
     q.query_id,
     qp.plan_id,
