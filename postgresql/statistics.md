@@ -60,7 +60,8 @@ Viewing column settings.
 select
     c.relname,
     a.attname,
-    a.attstattarget
+    a.attstattarget,
+    a.attoptions
 from
     pg_class c
     inner join
