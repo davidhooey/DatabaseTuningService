@@ -16,8 +16,8 @@ scheduled to run to store performance data in to a set of tables.
    being used, copy the contents of `Install-Core-Blitz-No-Query-Store.sql`.
 
 3. In SQL Server Management Studio (SSMS) paste the contents of the script into
-   a new query window and run the script in the master database. This will
-   create a bunch `sp_Blitz*` stored procedures.
+   a new query window and run the script in the `master` database. This will
+   create a bunch of `sp_Blitz*` stored procedures.
 
 4. At this point the First Responder Kit is installed and ready to use. For
    example, to determine why SQL Server is slow right now, the following will
