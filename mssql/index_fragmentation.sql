@@ -10,9 +10,14 @@ select
     ddips.index_depth,
     ddips.index_level,
     round(ddips.avg_fragmentation_in_percent, 0) as avg_fragmentation_in_percent,
+    ddips.avg_page_space_used_in_percent,
     ddips.avg_fragment_size_in_pages,
     ddips.fragment_count,
     ddips.page_count,
+    ddips.record_count,
+    ddips.min_record_size_in_bytes,
+    ddips.max_record_size_in_bytes,
+    ddips.avg_record_size_in_bytes,
     case
     when round(ddips.avg_fragmentation_in_percent,0) >= 40 then
         'alter index ' +
@@ -41,6 +46,8 @@ where
     ddips.index_type_desc <> 'HEAP'
 and
     ddips.avg_fragmentation_in_percent > 10
+and
+    ddips.page_count > 1000
 order by
     ddips.avg_fragmentation_in_percent desc,
     object_name(ddips.object_id, db_id()),
