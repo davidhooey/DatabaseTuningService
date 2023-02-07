@@ -15,19 +15,24 @@ If Enterprise Edition is used, online rebuilds are supported with
 
 ### Column Details
 
-Column                       | Description
----------------------------- | ------------------------------------------------
-database_name                | Database name.
-object_name                  | Object name.
-index_type_desc              | Index type of HEAP.
-partition_number             | Partition number.
-alloc_unit_type_desc         | Allocation unit type, IN_ROW_DATA, LOB_DATA, ROW_OVERFLOW_DATA.
-avg_fragmentation_in_percent | Percent of logical fragmentation for indexes, or extent fragmentation for heaps.
-avg_fragment_size_in_pages   | Average number of pages in one fragment in the leaf level.
-fragment_count               | Nummber of fragments in the leaf level.
-page_count                   | Total number of index or data pages.
-forwarded_record_count       | Number of records in a heap that have forward pointers to another data location.
-recommendation               | Recommended alter table statement.
+Column                         | Description
+------------------------------ | ------------------------------------------------
+database_name                  | Database name.
+object_name                    | Object name.
+index_type_desc                | Index type of HEAP.
+partition_number               | Partition number.
+alloc_unit_type_desc           | Allocation unit type, IN_ROW_DATA, LOB_DATA, ROW_OVERFLOW_DATA.
+avg_fragmentation_in_percent   | Percent of extent fragmentation for heaps.
+avg_page_space_used_in_percent | Percentage of space used in all pages.
+avg_fragment_size_in_pages     | Average number of pages in one fragment in the leaf level.
+fragment_count                 | Nummber of fragments in the leaf level.
+page_count                     | Total number of index or data pages.
+forwarded_record_count         | Number of records in a heap that have forward pointers to another data location.
+record_count                   | Total number of records.
+min_record_size_in_bytes       | Minimum record size in bytes.
+max_record_size_in_bytes       | Maximum record size in bytes.
+avg_record_size_in_bytes       | Average record size in bytes.
+recommendation                 | Recommended alter table statement.
 
 
 ### Required Permission

@@ -11,6 +11,10 @@ select
     ddips.fragment_count,
     ddips.page_count,
     ddips.forwarded_record_count,
+    ddips.record_count,
+    ddips.min_record_size_in_bytes,
+    ddips.max_record_size_in_bytes,
+    ddips.avg_record_size_in_bytes,
     'alter table ' +
         object_schema_name(ddips.object_id) +
         '.' +
@@ -22,6 +26,8 @@ where
     ddips.index_type_desc = 'HEAP'
 and
     ddips.avg_fragmentation_in_percent > 10
+and
+    ddips.page_count > 1000
 order by
     ddips.avg_fragmentation_in_percent desc,
     object_name(ddips.object_id, db_id());
