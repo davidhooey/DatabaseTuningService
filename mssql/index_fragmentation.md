@@ -15,9 +15,12 @@ factor to allow for row growth and reduce page splits.
 
 When pages are out of order on disk due to page splits, this is known as
 external fragmentation. Order by `avg_fragmentation_in_percent` descending to
-show external fragmentation. Empty space within a page is an indication of
-internal fragmentation. Order by `avg_page_space_used_in_percent` ascending to
-show internal fragmentation.
+show external fragmentation.
+
+Empty space within a page is an indication of internal fragmentation. Order by
+`avg_page_space_used_in_percent` ascending to show internal fragmentation. To
+reduce internal fragmentation, the index needs to be rebuilt as opposed to
+reorganized.
 
 
 ### Column Details
