@@ -63,7 +63,7 @@ rollback;
 Generates the query plan along with estimate, actual and buffer reads.
 
 ```sql
-explain (analyze, buffers) select * from dauditnewcore order by eventid
+explain (analyze, buffers, verbose) select * from dauditnewcore order by eventid
 ```
 
 Buffers: shared read indicates physical IO
