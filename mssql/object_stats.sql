@@ -5,7 +5,7 @@ select
     object_name(s.object_id) object_name,
     c.name column_name,
     s.name statistics_name,
-    sp.last_updated,
+    convert(varchar, sp.last_updated, 23) last_updated,
     sp.rows,
     sp.rows_sampled,
     sp.modification_counter,
