@@ -44,11 +44,11 @@ free_percent       | 0.48
 ## Index Data Density
 
 ```sql
-select * from pgstatindex('kuaf_name_davidh');
+select * from pgstatindex('sample_table_idx');
 ```
 
 ```sql
-=> select * from pgstatindex('sameple_table_idx') \gx
+=> select * from pgstatindex('sample_table_idx') \gx
 -[ RECORD 1 ]------+---------
 version            | 4
 tree_level         | 2
