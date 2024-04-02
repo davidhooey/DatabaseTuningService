@@ -37,27 +37,33 @@ begin
 
     for i in (select index_name from user_indexes order by index_name)
     loop
-        execute immediate 'analyze index '|| i.index_name ||' validate structure';
+        begin
+            dbms_output.put_line('Index Name     : ' || i.index_name);
 
-        dbms_output.put_line('Index Name     : ' || i.index_name);
+            execute immediate 'analyze index '|| i.index_name ||' validate structure';
 
-        select lf_rows_len into vlf_rows_len
-        from index_stats;
-
-        if vlf_rows_len > 0 then
-
-            select round((del_lf_rows_len/lf_rows_len)*100,2) into vpercent
+            select lf_rows_len into vlf_rows_len
             from index_stats;
 
-            dbms_output.put_line('Deleted        : ' || vpercent || '%');
+            if vlf_rows_len > 0 then
 
-            if vpercent > 20 then
-                dbms_output.put_line('Recommentation : Consider rebuilding this index as over 20% of the entries are deleted.' );
-                dbms_output.put_line('Action         : alter index '|| i.index_name ||' rebuild online' );
+                select round((del_lf_rows_len/lf_rows_len)*100,2) into vpercent
+                from index_stats;
+
+                dbms_output.put_line('Deleted        : ' || vpercent || '%');
+
+                if vpercent > 20 then
+                    dbms_output.put_line('Recommentation : Consider rebuilding this index as over 20% of the entries are deleted.' );
+                    dbms_output.put_line('Action         : alter index '|| i.index_name ||' rebuild online' );
+                end if;
+            else
+                dbms_output.put_line('Deleted        : ' || '0%');
             end if;
-        else
-            dbms_output.put_line('Deleted        : ' || '0%');
-        end if;
+        exception
+            when others then
+                dbms_output.put_line('Error          : ' || SQLERRM);
+        end;
+
         dbms_output.put_line('------------------------------------------------------------------------------------------');
     end loop;
 end;
@@ -70,3 +76,4 @@ set verify on
 set feedback on
 set echo on
 quit;
+
