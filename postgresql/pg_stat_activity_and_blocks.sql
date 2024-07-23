@@ -1,7 +1,6 @@
 select
     activity.datid,
     activity.datname,
-    activity.pid,
     activity.state,
     activity.usesysid,
     activity.usename,
@@ -98,6 +97,10 @@ where
 and
     activity.state in('active', 'idle in transaction')
 and
-    activity.query_start <= now() - interval '10 seconds'
+    (
+        activity.query_start <= now() - interval '10 seconds'
+        or
+        activity.xact_start <= now() - interval '10 seconds'
+    )
 order by
     query_secs desc;
