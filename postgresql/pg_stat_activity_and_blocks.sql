@@ -1,4 +1,5 @@
 select
+    activity.pid,
     activity.datid,
     activity.datname,
     activity.state,
