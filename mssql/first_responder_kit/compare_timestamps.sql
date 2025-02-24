@@ -1,24 +1,75 @@
-declare @SlowTime datetimeoffset = '2025-02-19 03:30:03.2056990 -06:00';
-declare @FastTime datetimeoffset = '2025-02-19 14:40:04.2079642 -06:00';
+declare @FirstName varchar(25) = 'slow';
+declare @FirstTime datetimeoffset = '2025-02-19 03:30:03.2056990 -06:00';
 
-print '==== Blitz (Slow) ====';
-select 'Blitz_Slow' as Report, *
+declare @SecondName varchar(25) = 'fast';
+declare @SecondTime datetimeoffset = '2025-02-19 14:40:04.2079642 -06:00';
+
+print '==== Blitz (' + @FirstName + ') ====';
+select 'Blitz_' + @FirstName as Report, *
 from BlitzFirst
-where CheckDate = @SlowTime
+where CheckDate = @FirstTime
 order by id;
 
-print '==== Blitz (Fast) ====';
-select 'Blitz_Fast' as Report, *
+print '==== Blitz (' + @SecondName + ') ====';
+select 'Blitz_' + @SecondName as Report, *
 from BlitzFirst
-where CheckDate = @FastTime
+where CheckDate = @SecondTime
 order by id;
+
+print '==== BlitzFirst_FileStats (' + @FirstName + ') ====';
+select
+    'BlitzFirst_FileStats_' + @FirstName  as Report,
+    ServerName,
+    DatabaseName,
+    FileLogicalName,
+    PhysicalName,
+    TypeDesc,
+    SizeOnDiskMB,
+    io_stall_read_ms,
+    num_of_reads,
+    io_stall_read_ms/num_of_reads as avg_read_ms,
+    bytes_read,
+    io_stall_write_ms,
+    num_of_writes,
+    io_stall_write_ms/num_of_writes as avg_write_ms,
+    bytes_written
+from
+    BlitzFirst_FileStats
+where
+    CheckDate = @FirstTime;
+
+print '==== BlitzFirst_FileStats (' + @SecondName + ') ====';
+select
+    'BlitzFirst_FileStats_' + @SecondName  as Report,
+    ServerName,
+    DatabaseName,
+    FileLogicalName,
+    PhysicalName,
+    TypeDesc,
+    SizeOnDiskMB,
+    io_stall_read_ms,
+    num_of_reads,
+    io_stall_read_ms/num_of_reads as avg_read_ms,
+    bytes_read,
+    io_stall_write_ms,
+    num_of_writes,
+    io_stall_write_ms/num_of_writes as avg_write_ms,
+    bytes_written
+from
+    BlitzFirst_FileStats
+where
+    CheckDate = @SecondTime;
 
 print '==== FileStats Comparison ====';
+
+declare @file_stats_comp nvarchar(max);
+
+set @file_stats_comp = '
 with
-slow as
+first_set as
 (
     select
-        'BlitzFirst_FileStats' as Report,
+        ''BlitzFirst_FileStats'' as Report,
         ServerName,
         DatabaseName,
         FileLogicalName,
@@ -36,12 +87,12 @@ slow as
     from
         BlitzFirst_FileStats
     where
-        CheckDate = @SlowTime
+        CheckDate = @FirstTime
 ),
-fast as
+second_set as
 (
     select
-        'BlitzFirst_FileStats' as Report,
+        ''BlitzFirst_FileStats'' as Report,
         ServerName,
         DatabaseName,
         FileLogicalName,
@@ -59,55 +110,88 @@ fast as
     from
         BlitzFirst_FileStats
     where
-        CheckDate = @FastTime
+        CheckDate = @SecondTime
 )
 select
-    s.Report as Report,
-    s.ServerName as ServerName,
-    s.DatabaseName as DatabaseName,
-    s.FileLogicalName as FileLogicalName,
-    s.PhysicalName as PhysicalName,
-    s.TypeDesc as TypeDesc,
-    s.SizeOnDiskMB as slow_SizeOnDiskMB,
-    f.SizeOnDiskMB as fast_SizeOnDiskMB,
-    s.io_stall_read_ms as slow_io_read_ms,
-    f.io_stall_read_ms as fast_io_read_ms,
-    s.num_of_reads as slow_num_reads,
-    f.num_of_reads as fast_num_reads,
-    s.avg_read_ms as slow_avg_read_ms,
-    f.avg_read_ms as fast_avg_read_ms,
-    s.bytes_read as slow_bytes_read,
-    f.bytes_read as fast_bytes_read,
-    s.io_stall_write_ms as slow_io_write_ms,
-    f.io_stall_write_ms as fast_io_write_ms,
-    s.num_of_writes as slow_num_writes,
-    f.num_of_writes as fast_num_writes,
-    s.avg_write_ms as slow_avg_write_ms,
-    f.avg_write_ms as fast_avg_write_ms,
-    s.bytes_written as slow_bytes_written,
-    f.bytes_written as fast_bytes_written
+    o.Report as Report,
+    o.ServerName as ServerName,
+    o.DatabaseName as DatabaseName,
+    o.FileLogicalName as FileLogicalName,
+    o.PhysicalName as PhysicalName,
+    o.TypeDesc as TypeDesc,
+    o.SizeOnDiskMB as ' + quotename(@FirstName + '_SizeOnDiskMB') + ',
+    t.SizeOnDiskMB as ' + quotename(@SecondName + '_SizeOnDiskMB') + ',
+    o.io_stall_read_ms as ' + quotename(@FirstName + '_io_read_ms') + ',
+    t.io_stall_read_ms as ' + quotename(@SecondName + '_io_read_ms') + ',
+    o.num_of_reads as ' + quotename(@FirstName + '_num_reads') + ',
+    t.num_of_reads as ' + quotename(@SecondName + '_num_reads') + ',
+    o.avg_read_ms as ' + quotename(@FirstName + '_avg_read_ms') + ',
+    t.avg_read_ms as ' + quotename(@SecondName + '_avg_read_ms') + ',
+    o.bytes_read as ' + quotename(@FirstName + '_bytes_read') + ',
+    t.bytes_read as ' + quotename(@SecondName + '_bytes_read') + ',
+    o.io_stall_write_ms as ' + quotename(@FirstName + '_io_write_ms') + ',
+    t.io_stall_write_ms as ' + quotename(@SecondName + '_io_write_ms') + ',
+    o.num_of_writes as ' + quotename(@FirstName + '_num_writes') + ',
+    t.num_of_writes as ' + quotename(@SecondName + '_num_writes') + ',
+    o.avg_write_ms as ' + quotename(@FirstName + '_avg_write_ms') + ',
+    t.avg_write_ms as ' + quotename(@SecondName + '_avg_write_ms') + ',
+    o.bytes_written as ' + quotename(@FirstName + '_bytes_written') + ',
+    t.bytes_written as ' + quotename(@SecondName + '_bytes_written') + '
 from
-    slow s
+    first_set o
     inner join
-    fast f
-        on s.ServerName = f.ServerName
-        and s.DatabaseName = f.DatabaseName
-        and s.FileLogicalName = f.FileLogicalName
-        and s.PhysicalName = f.PhysicalName
-        and s.TypeDesc = f.TypeDesc
+    second_set t
+        on o.ServerName = t.ServerName
+        and o.DatabaseName = t.DatabaseName
+        and o.FileLogicalName = t.FileLogicalName
+        and o.PhysicalName = t.PhysicalName
+        and o.TypeDesc = t.TypeDesc
 order by
     ServerName,
     DatabaseName,
     FileLogicalName,
     PhysicalName,
     TypeDesc;
+'
+
+exec sp_executesql @file_stats_comp, N'@FirstTime datetimeoffset, @SecondTime datetimeoffset', @FirstTime, @SecondTime;
+
+print '==== BlitzFirst_PerfmonStats (' + @FirstName + ') ====';
+select
+    'BlitzFirst_PerfmonStats_' + @FirstName as Report,
+    object_name,
+    counter_name,
+    instance_name,
+    value_delta,
+    value_per_second
+from
+    BlitzFirst_PerfmonStats
+where
+    CheckDate = @FirstTime;
+
+print '==== BlitzFirst_PerfmonStats (' + @SecondName + ') ====';
+select
+    'BlitzFirst_PerfmonStats_' + @SecondName as Report,
+    object_name,
+    counter_name,
+    instance_name,
+    value_delta,
+    value_per_second
+from
+    BlitzFirst_PerfmonStats
+where
+    CheckDate = @SecondTime;
 
 print '==== PerfmonStats Comparison ====';
+
+declare @perf_stats_comp nvarchar(max);
+
+set @perf_stats_comp = '
 with
-slow as
+first_set as
 (
     select
-        'BlitzFirst_PerfmonStats' as Report,
+        ''BlitzFirst_PerfmonStats'' as Report,
         object_name,
         counter_name,
         instance_name,
@@ -116,12 +200,12 @@ slow as
     from
         BlitzFirst_PerfmonStats
     where
-        CheckDate = @SlowTime
+        CheckDate = @FirstTime
 ),
-fast as
+second_set as
 (
     select
-        'BlitzFirst_PerfmonStats' as Report,
+        ''BlitzFirst_PerfmonStats'' as Report,
         object_name,
         counter_name,
         instance_name,
@@ -130,36 +214,71 @@ fast as
     from
         BlitzFirst_PerfmonStats
     where
-        CheckDate = @FastTime
+        CheckDate = @SecondTime
 )
 select
-    s.Report as Report,
-    s.object_name as object_name,
-    s.counter_name as counter_name,
-    s.instance_name as instance_name,
-    s.value_delta as slow_value_delta,
-    f.value_delta as fast_value_delta,
-    s.value_per_second as slow_value_per_second,
-    f.value_per_second as fast_value_per_second,
-    s.value_per_second - f.value_per_second as value_per_second_diff
+    o.Report as Report,
+    o.object_name as object_name,
+    o.counter_name as counter_name,
+    o.instance_name as instance_name,
+    o.value_delta as ' + quotename(@FirstName + '_value_delta') + ',
+    t.value_delta as  ' + quotename(@SecondName + '_value_delta') + ',
+    o.value_per_second as ' + quotename(@FirstName + '_value_per_second') + ',
+    t.value_per_second as  ' + quotename(@SecondName + '_value_per_second') + ',
+    o.value_per_second - t.value_per_second as value_per_second_diff
 from
-    slow s
+    first_set o
     inner join
-    fast f
-        on s.object_name = f.object_name
-        and s.counter_name = f.counter_name
-        and s.instance_name = f.instance_name
+    second_set t
+        on o.object_name = t.object_name
+        and o.counter_name = t.counter_name
+        and o.instance_name = t.instance_name
 order by
     object_name,
     counter_name,
     instance_name;
+';
+
+exec sp_executesql @perf_stats_comp, N'@FirstTime datetimeoffset, @SecondTime datetimeoffset', @FirstTime, @SecondTime;
+
+-- TODO: Dynamic SQL for BlitzFirst_WaitStats
+
+print '==== BlitzFirst_WaitStats (' + @FirstName + ') ====';
+select
+    'BlitzFirst_WaitStats_' + @FirstName as Report,
+    ServerName,
+    wait_type,
+    wait_time_ms,
+    signal_wait_time_ms,
+    waiting_tasks_count
+from
+    BlitzFirst_WaitStats
+where
+    CheckDate = @FirstTime
+
+print '==== BlitzFirst_WaitStats (' + @SecondName + ') ====';
+select
+    'BlitzFirst_WaitStats_' + @SecondName as Report,
+    ServerName,
+    wait_type,
+    wait_time_ms,
+    signal_wait_time_ms,
+    waiting_tasks_count
+from
+    BlitzFirst_WaitStats
+where
+    CheckDate = @SecondTime
 
 print '==== WaitStats Comparison ====';
+
+declare @wait_stats_comp nvarchar(max);
+
+set @wait_stats_comp = '
 with
-slow as
+first_set as
 (
     select
-        'BlitzFirst_WaitStats' as Report,
+        ''BlitzFirst_WaitStats'' as Report,
         ServerName,
         wait_type,
         wait_time_ms,
@@ -168,12 +287,12 @@ slow as
     from
         BlitzFirst_WaitStats
     where
-        CheckDate = @SlowTime
+        CheckDate = @FirstTime
 ),
-fast as
+second_set as
 (
     select
-        'BlitzFirst_WaitStats' as Report,
+        ''BlitzFirst_WaitStats'' as Report,
         ServerName,
         wait_type,
         wait_time_ms,
@@ -182,33 +301,36 @@ fast as
     from
         BlitzFirst_WaitStats
     where
-        CheckDate = @FastTime
+        CheckDate = @SecondTime
 )
 select
-    s.Report as Report,
-    s.ServerName as ServerName,
-    s.wait_type as wait_type,
-    s.wait_time_ms as slow_wait_time_ms,
-    f.wait_time_ms as fast_wait_time_ms,
-    s.wait_time_ms - f.wait_time_ms as wait_time_ms_diff,
-    s.signal_wait_time_ms as slow_signal_wait_time_ms,
-    f.signal_wait_time_ms as fast_signal_wait_time_ms,
-    s.signal_wait_time_ms - f.signal_wait_time_ms as signal_wait_time_ms_diff,
-    s.waiting_tasks_count as slow_waiting_tasks_count,
-    f.waiting_tasks_count as fast_waiting_tasks_count,
-    s.waiting_tasks_count - f.waiting_tasks_count as waiting_tasks_count_diff
+    o.Report as Report,
+    o.ServerName as ServerName,
+    o.wait_type as wait_type,
+    o.wait_time_ms as ' + quotename(@FirstName + '_wait_time_ms') + ',
+    t.wait_time_ms as ' + quotename(@SecondName + '_wait_time_ms') + ',
+    o.wait_time_ms - t.wait_time_ms as wait_time_ms_diff,
+    o.signal_wait_time_ms as ' + quotename(@FirstName + '_signal_wait_time_ms') + ',
+    t.signal_wait_time_ms as ' + quotename(@SecondName + '_signal_wait_time_ms') + ',
+    o.signal_wait_time_ms - t.signal_wait_time_ms as signal_wait_time_ms_diff,
+    o.waiting_tasks_count as ' + quotename(@FirstName + '_waiting_tasks_count') + ',
+    t.waiting_tasks_count as ' + quotename(@SecondName + '_waiting_tasks_count') + ',
+    o.waiting_tasks_count - t.waiting_tasks_count as waiting_tasks_count_diff
 from
-    slow s
+    first_set o
     inner join
-    fast f
-        on s.ServerName = f.ServerName
-        and s.wait_type = f.wait_type
+    second_set t
+        on o.ServerName = t.ServerName
+        and o.wait_type = t.wait_type
 order by
-    slow_wait_time_ms desc;
+    ' + quotename(@FirstName + '_wait_time_ms') + ' desc
+'
 
-PRINT '==== Who (Slow) ====';
+exec sp_executesql @wait_stats_comp, N'@FirstTime datetimeoffset, @SecondTime datetimeoffset', @FirstTime, @SecondTime;
+
+PRINT '==== Who ' + @FirstName + ' ====';
 select
-    'BlitzWho Slow' as Report, CheckDate, ServerName, elapsed_time, session_id, database_name, query_text,
+    'BlitzWho ' + @FirstName as Report, CheckDate, ServerName, elapsed_time, session_id, database_name, query_text,
     cached_parameter_info, live_parameter_info, query_cost, status, wait_info, wait_resource, top_session_waits,
     blocking_session_id, open_transaction_count, is_implicit_transaction, nt_domain, host_name, login_name,
     nt_user_name, program_name, fix_parameter_sniffing, client_interface_name, login_time, start_time, request_time,
@@ -227,13 +349,13 @@ select
 from
     BlitzWho
 where
-    CheckDate = @SlowTime
+    CheckDate = @FirstTime
 order by
     elapsed_time desc;
 
-PRINT '==== Who (Fast) ====';
+PRINT '==== Who ' + @SecondName + ' ====';
 select
-    'BlitzWho Fast' as Report, CheckDate, ServerName, elapsed_time, session_id, database_name, query_text,
+    'BlitzWho ' + @SecondName as Report, CheckDate, ServerName, elapsed_time, session_id, database_name, query_text,
     cached_parameter_info, live_parameter_info, query_cost, status, wait_info, wait_resource, top_session_waits,
     blocking_session_id, open_transaction_count, is_implicit_transaction, nt_domain, host_name, login_name,
     nt_user_name, program_name, fix_parameter_sniffing, client_interface_name, login_time, start_time, request_time,
@@ -252,6 +374,6 @@ select
 from
     BlitzWho
 where
-    CheckDate = @FastTime
+    CheckDate = @SecondTime
 order by
     elapsed_time desc;
