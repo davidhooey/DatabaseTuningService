@@ -1,3 +1,14 @@
+/*
+    Compare Two First Responder Kit Check Dates
+
+    Description:
+        This script will compare two sets of First ResResponder Kit data based on the CheckDate field.
+
+    Setup:
+        Set the @FirstTime and @SecondTime variables to the two CheckDate values you want to compare.
+        Set the @FirstName and @SecondName variables to the names you want to use for the two sets of data.
+ */
+
 declare @FirstName varchar(25) = 'slow';
 declare @FirstTime datetimeoffset = '2025-02-19 03:30:03.2056990 -06:00';
 
