@@ -111,6 +111,38 @@ order by
     relname;
 ```
 
+Using the [pgstattuple](https://www.postgresql.org/docs/13/pgstattuple.html) extension. 
+
+```sql
+create extension if not exists pgstattuple;
+```
+
+```sql
+select
+    c.relname as table_name,
+    c.reltuples as estimated_rows,
+    stats.tuple_count as row_count,
+    stats.dead_tuple_count as dead_row_count,
+    stats.dead_tuple_percent as dead_row_percent,
+    stats.free_space as free_space,
+    stats.free_percent as free_space_percent,
+    pg_relation_size(c.oid) as table_size,
+    pg_size_pretty(pg_relation_size(c.oid)) as table_size_pretty,
+    pg_total_relation_size(c.oid) as total_table_size,
+    pg_size_pretty(pg_total_relation_size(c.oid)) as total_table_size_pretty
+from
+    pg_class c
+    left join lateral
+    pgstattuple(c.oid) stats
+        on true
+where
+    c.relkind = 'r'
+and
+    stats.tuple_count > 0
+order by
+    c.relname;
+```
+
 ### Table Disk Usage
 
 Tracking the amount of disk space used by each table can help detect vacuuming
@@ -133,7 +165,7 @@ and
 and
     c.relkind in ('r')
 order by
-    pg_table_size(c.oid) desc
+    pg_table_size(c.oid) desc;
 ```
 
 ### Last Vacuum Time
@@ -160,7 +192,7 @@ The `pg_stat_progress_vacuum` shows all the current vacuum processes.
 [PostgreSQL: Documentation: Progress Reporting](https://www.postgresql.org/docs/current/progress-reporting.html#VACUUM-PROGRESS-REPORTING)
 
 ```sql
-select * from  pg_stat_progress_vacuum
+select * from  pg_stat_progress_vacuum;
 ```
 
 ### Manual Vacuum
@@ -170,23 +202,23 @@ select * from  pg_stat_progress_vacuum
 Vacuum all tables.
 
 ```sql
-vacuum
+vacuum;
 ```
 
 Vacuum all tables and update statistics.
 
 ```sql
-vacuum analyze
+vacuum analyze;
 ```
 
 Vacuum single table.
 
 ```sql
-vacuum table_name
+vacuum table_name;
 ```
 
 Vacuum and reclaim all empty space (locks table).
 
 ```sql
-vacuum full
+vacuum full;
 ```
