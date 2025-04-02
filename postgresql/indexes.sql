@@ -6,15 +6,16 @@ select
     array_to_string(array_agg(a.attname order by array_position(ix.indkey, a.attnum)), ', ') as column_names,
     ix.indnatts as number_of_columns,
     ix.indnkeyatts as number_of_key_columns,
-    ix.indisvalid as is_valid
+    ix.indisvalid as is_valid,
+    pg_get_indexdef(i.oid) as index_definition
 from
     pg_index ix
     inner join
     pg_class t
-        on t.oid = ix.indrelid 
+        on t.oid = ix.indrelid
     inner join
     pg_class i
-        on i.oid = ix.indexrelid 
+        on i.oid = ix.indexrelid
     inner join
     pg_attribute a
         on a.attrelid = t.oid
@@ -31,7 +32,8 @@ group by
     am.amname,
     ix.indnatts,
     ix.indnkeyatts,
-    ix.indisvalid
+    ix.indisvalid,
+    pg_get_indexdef(i.oid)
 order by
     t.relname,
     i.relname;
