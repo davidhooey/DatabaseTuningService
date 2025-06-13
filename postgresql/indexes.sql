@@ -23,8 +23,13 @@ from
     inner join
     pg_am am
         on am.oid = i.relam
+    inner join
+    pg_namespace n
+        on n.oid = t.relnamespace
 where
     t.relkind = 'r'
+and
+    n.nspname not in ('pg_catalog', 'information_schema')
 group by
     t.relname,
     i.relname,
