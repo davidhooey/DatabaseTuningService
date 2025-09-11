@@ -91,7 +91,7 @@ where object_type = 'PROCEDURE'
 order by object_name;
 
 /*
- * Functions DDL
+ * Function DDL
  */
 
 -- Current Schema
