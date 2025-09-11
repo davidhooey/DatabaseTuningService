@@ -8,7 +8,7 @@ select dbms_metadata.get_ddl('TABLE', 'TABLE_NAME') from dual;
 -- Other Schema
 select dbms_metadata.get_ddl('TABLE', 'TABLE_NAME', 'SCHEMA_NAME') from dual;
 
--- All Table in Current Schema
+-- All Tables in Current Schema
 select dbms_metadata.get_ddl('TABLE', table_name)
 from user_tables
 where table_name not like 'SYS\_%' escape '\'
