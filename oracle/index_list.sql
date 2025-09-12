@@ -5,7 +5,8 @@ select
     listagg(uic.column_name, ',') within group (order by uic.column_position) as index_columns,
     ui.index_type,
     ui.tablespace_name,
-    ui.status
+    ui.status,
+    dbms_metadata.get_ddl('INDEX', ui.index_name) index_ddl
 from
     user_indexes ui
     inner join
