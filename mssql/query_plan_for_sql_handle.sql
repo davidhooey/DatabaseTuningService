@@ -2,6 +2,8 @@
 declare @sql_handle varbinary(64) = 0x020000001f099d31fcd13a99fb66e26c16bfb2bb594bda600000000000000000000000000000000000000000
 
 select
+    qs.sql_handle,
+    qs.sql_handle,
     qt.text AS query_text,
     qp.query_plan
 from
