@@ -1,7 +1,7 @@
 select
-    qt.text AS query_text,
     qs.sql_handle,
     qs.plan_handle,
+    qt.text AS query_text,
     qp.query_plan
 from
     sys.dm_exec_query_stats as qs
