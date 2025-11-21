@@ -37,6 +37,7 @@ select
         ' reorganize;'
     end as recommendation
 from
+    /* Change 'DETAILED' to 'SAMPLED' if index scan performance is an issue. */
     sys.dm_db_index_physical_stats(db_id(), null, null, null, 'DETAILED') ddips
     inner join
     sys.indexes i
@@ -44,6 +45,10 @@ from
         and ddips.index_id = i.index_id
 where
     ddips.index_type_desc <> 'HEAP'
+and
+    ddips.alloc_unit_type_desc = 'IN_ROW_DATA'
+and
+    ddips.index_level = 0
 and
     ddips.avg_fragmentation_in_percent > 10
 and
