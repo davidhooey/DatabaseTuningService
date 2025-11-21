@@ -57,6 +57,7 @@ select
     case when included_columns is not null then ' include (' + included_columns collate database_default + ')' else '' end as create_index_ddl
 from
     index_agg
+/* where table_name in ('TABLE1', 'TABLE2') */
 order by
     table_name,
     index_name;
