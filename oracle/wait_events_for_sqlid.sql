@@ -1,38 +1,43 @@
 -- Shared Pool
 select
-    event,
-    time_waited "time_waited(s)",
-    case when time_waited = 0 then
-        0
-    else
-        round(time_waited*100 / sum(time_waited) Over(), 2)
-    end "percentage"
+    sql_id,
+    nvl(event, 'ON CPU') as event,
+    count(*) as est_time_s,
+    sum(time_waited) / 1000000 as actual_wait_s,
+    round(ratio_to_report(count(*)) over () * 100, 2) as percentage
 from
-    (
-        select event, sum(time_waited) time_waited
-        from v$active_session_history
-        where sql_id = 'SQL_ID'
-        group by event
-    )
+    v$active_session_history
+where
+    sql_id = 'SQL_ID'
+and
+    wait_class != 'Idle'
+group by
+    sql_id,
+    event
 order by
-    time_waited desc;
-
+    percentage desc,
+    est_time_s desc,
+    actual_wait_s desc;
 
 -- AWR
 select
-    event,
-    time_waited "time_waited(s)",
-    case when time_waited = 0 then
-        0
-    else
-        round(time_waited*100 / sum(time_waited) Over(), 2)
-    end "percentage"
+    sql_id,
+    nvl(event, 'ON CPU') as event,
+    (count(*) * 10) as est_time_s,
+    sum(time_waited) / 1000000 as actual_wait_s,
+    round(ratio_to_report(count(*)) over () * 100, 2) as percentage
 from
-    (
-        select event, sum(time_waited) time_waited
-        from dba_hist_active_sess_history
-        where sql_id = 'SQL_ID'
-        group by event
-    )
+    dba_hist_active_sess_history
+where
+    sql_id = '4uay81budkfkz'
+and
+    wait_class != 'Idle'
+and
+    snap_id between BEGIN_SNAP_ID and END_SNAP_ID
+group by
+    sql_id,
+    event
 order by
-    time_waited desc;
+    percentage desc,
+    est_time_s desc,
+    actual_wait_s desc;

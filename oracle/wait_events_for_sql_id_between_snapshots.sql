@@ -1,28 +1,21 @@
 select
     sql_id,
-    event,
-    time_waited,
-    case when time_waited = 0 then
-        0
-    else
-        round(time_waited*100 / sum(time_waited) Over(partition by sql_id), 2)
-    end percentage
+    nvl(event, 'ON CPU') as event,
+    (count(*) * 10) as est_time_s,
+    sum(time_waited) / 1000000 as actual_wait_s,
+    round(ratio_to_report(count(*)) over () * 100, 2) as percentage
 from
-    (
-        select
-            sql_id,
-            event,
-            sum(time_waited) time_waited
-        from
-            dba_hist_active_sess_history
-        where
-            sql_id in('SQL_ID1', 'SQL_ID2')
-        and
-            snap_id between BEGIN_SNAP_ID and END_SNAP_ID
-        group by
-            sql_id,
-            event
-    )
-order by
+    dba_hist_active_sess_history
+where
+    sql_id = '4uay81budkfkz'
+and
+    wait_class != 'Idle'
+and
+    snap_id between BEGIN_SNAP_ID and END_SNAP_ID
+group by
     sql_id,
-    time_waited desc;
+    event
+order by
+    percentage desc,
+    est_time_s desc,
+    actual_wait_s desc;
