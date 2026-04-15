@@ -11,7 +11,12 @@ select
     dbmigs.user_seeks,
     dbmigs.user_scans,
     dbmigs.avg_total_user_cost,
-    dbmigs.avg_user_impact
+    dbmigs.avg_user_impact,
+    'create nonclustered index [ix_' + object_name(dbmid.object_id) + '_' + cast(dbmid.index_handle as varchar(10)) + ']' +
+    ' on ' + dbmid.statement + ' (' + isnull(dbmid.equality_columns, '') +
+    case when dbmid.equality_columns is not null and dbmid.inequality_columns is not null then ', ' else '' end +
+    isnull(dbmid.inequality_columns, '') + ')' +
+    isnull(' include (' + dbmid.included_columns + ')', '') AS create_index_statement
 from
     sys.dm_db_missing_index_group_stats as dbmigs with (nolock)
     inner join
