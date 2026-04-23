@@ -45,7 +45,7 @@ free_percent       | 0.48
 ```
 
 ```sql
-=> select
+select
     c.relname as table_name,
     c.reltuples as estimated_rows,
     stats.tuple_count as row_count,
@@ -67,7 +67,7 @@ where
 and
     stats.tuple_count > 0
 order by
-    c.relname \gx
+    c.relname
 ```
 
 ```
@@ -112,7 +112,7 @@ leaf_fragmentation | 0k
 ```
 
 ```sql
-=> select
+select
     r.relname as table_name,
     i.relname as index_name,
     i.reltuples as estimated_rows,
@@ -134,6 +134,9 @@ from
     inner join
     pg_class i
         on i.oid = ix.indexrelid
+    inner join
+    pg_am am
+        on i.relam = am.oid
     left join lateral
     pgstatindex(i.oid) stats
         on true
@@ -143,9 +146,11 @@ and
     i.relkind = 'i'
 and
     i.reltuples > 0
+and
+    am.amname = 'btree' 
 order by
     r.relname,
-    i.relname \gx
+    i.relname
 ```
 
 ```
