@@ -1,40 +1,30 @@
 select
-    getdate() time_now,
+    getdate() as time_now,
     des.session_id,
     des.status,
+    nullif(der.blocking_session_id, 0) as blocking_session_id,
     case
-    when der.blocking_session_id <> 0 and blocked.session_id is null then
-        der.blocking_session_id
-    when der.blocking_session_id <> 0 and des.session_id <> blocked.blocking_session_id then
-        blocked.blocking_session_id
-    when der.blocking_session_id = 0 and des.session_id = blocked.session_id then
-        blocked.blocking_session_id
-    when der.blocking_session_id <> 0 and des.session_id = blocked.blocking_session_id then
-        der.blocking_session_id
-    else
-        null
-    end as blocking_session_id,
-    case
-    when deqs.statement_start_offset is not null and deqs.statement_end_offset is not null then
-        substring(
-            dest.text,
-            (deqs.statement_start_offset/2)+1,
-            ((
-                case deqs.statement_end_offset
-                when -1 then
-                    datalength(dest.text)
-                else
-                    deqs.statement_end_offset
-                end - deqs.statement_start_offset
-            )/2) + 1
-        )
-    else
-        dest.text
+        when der.statement_start_offset is not null
+             and der.statement_end_offset is not null then
+            substring(
+                dest.text,
+                (der.statement_start_offset/2)+1,
+                ((
+                    case der.statement_end_offset
+                        when -1 then datalength(dest.text)
+                        else der.statement_end_offset
+                    end - der.statement_start_offset
+                )/2) + 1
+            )
+        else
+            dest.text
     end as query_text,
+    dec_dest.text as most_recent_query_text,
     deqp.query_plan,
-    der.total_elapsed_time total_elapsed_time_ms,
-    der.total_elapsed_time/1000 total_elapsed_time_sec,
-    der.total_elapsed_time/1000/60 total_elapsed_time_min,
+    dec_deqp.query_plan as most_recent_query_plan,
+    der.total_elapsed_time as total_elapsed_time_ms,
+    der.total_elapsed_time/1000 as total_elapsed_time_sec,
+    der.total_elapsed_time/1000/60 as total_elapsed_time_min,
     der.cpu_time,
     der.reads,
     der.writes,
@@ -42,7 +32,7 @@ select
     des.host_name,
     des.login_name,
     des.program_name,
-    db_name(der.database_id) db_name,
+    coalesce(db_name(der.database_id), db_name(des.database_id)) as db_name,
     der.request_id,
     der.transaction_id,
     der.wait_type,
@@ -51,7 +41,7 @@ select
     der.wait_resource,
     der.open_transaction_count,
     der.open_resultset_count,
-    der.transaction_isolation_level,
+    des.transaction_isolation_level,
     case des.transaction_isolation_level
         when 0 then 'Unspecified'
         when 1 then 'ReadUncommitted'
@@ -63,61 +53,41 @@ select
     der.row_count,
     dest.objectid,
     der.sql_handle,
-    der.plan_handle
+    der.plan_handle,
+    dec.most_recent_sql_handle,
+    dec_plan.plan_handle as most_recent_plan_handle
 from
     sys.dm_exec_sessions as des
     left join
     sys.dm_exec_requests as der
         on der.session_id = des.session_id
+    left join
+    sys.dm_exec_connections as dec
+        on des.session_id = dec.session_id
     outer apply
-    (
-        select top 1
-            dbid,
-            last_batch,
-            open_tran,
-            sql_handle,
-            session_id,
-            blocking_session_id,
-            lastwaittype,
-            waittime
-        from
-        (
-            select
-                sys1.dbid,
-                sys1.last_batch,
-                sys1.open_tran,
-                sys1.sql_handle,
-                sys2.spid as session_id,
-                sys2.blocked as blocking_session_id,
-                sys2.lastwaittype,
-                sys2.waittime,
-                sys2.cpu,
-                sys2.physical_io,
-                sys2.memusage
-            from
-                sys.sysprocesses as sys1
-                inner join
-                sys.sysprocesses as sys2
-                    on sys1.spid = sys2.blocked
-            ) as blocked
-        where
-            (des.session_id = blocked.session_id or des.session_id = blocked.blocking_session_id)
-    ) as blocked
+    sys.dm_exec_sql_text(der.sql_handle) as dest
     outer apply
-    sys.dm_exec_sql_text(coalesce(der.sql_handle, blocked.sql_handle)) as dest
+    sys.dm_exec_sql_text(dec.most_recent_sql_handle) as dec_dest
     outer apply
     sys.dm_exec_query_plan(der.plan_handle) as deqp
-    left join
-    sys.dm_exec_query_stats as deqs
-        on der.sql_handle = deqs.sql_handle
-        and der.plan_handle = deqs.plan_handle
-        and der.statement_start_offset = deqs.statement_start_offset
-        and der.statement_end_offset = deqs.statement_end_offset
+    outer apply (
+        select top 1 plan_handle
+        from sys.dm_exec_query_stats as qs
+        where qs.sql_handle = dec.most_recent_sql_handle
+        order by qs.last_execution_time desc
+    ) as dec_plan
+    outer apply
+    sys.dm_exec_query_plan(dec_plan.plan_handle) as dec_deqp
 where
     des.session_id <> @@spid
-and
-    des.host_name is not null
-and
-    coalesce(db_name(der.database_id), db_name(blocked.dbid)) is not null
+    and des.host_name is not null
+    and (
+        der.session_id is not null
+        or exists (
+            select 1
+            from sys.dm_tran_session_transactions t
+            where t.session_id = des.session_id
+        )
+    )
 order by
-    der.total_elapsed_time desc;
+    coalesce(der.total_elapsed_time, 0) desc;
