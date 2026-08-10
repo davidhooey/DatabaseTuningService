@@ -1,7 +1,7 @@
 /* https://learn.microsoft.com/en-us/sql/relational-databases/system-dynamic-management-objects/sys-dm-exec-plan-attributes-transact-sql?view=sql-server-ver15#set-options */
 
 declare @set_options_hex varbinary(8) = 0x000010FB;
-declare @set_options_dec int = convert(int, convert(varbinary(8), @set_options_hex, 1));
+declare @set_options_dec int = cast(@set_options_hex as int);
 
 select
     @set_options_hex as set_options_hex,
