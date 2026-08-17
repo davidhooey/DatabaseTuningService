@@ -1,54 +1,63 @@
+with recursive lock_tree as
+(
+    select
+        pid,
+        pg_blocking_pids(pid) as blockers,
+        1 as depth,
+        array[pid] as path
+    from
+        pg_stat_activity
+    where
+        pid in (select distinct unnest(pg_blocking_pids(p.pid)) from pg_stat_activity p)
+    and
+        (pg_blocking_pids(pid) = '{}' or pg_blocking_pids(pid) is null)
+
+    union all
+
+    select
+        a.pid,
+        pg_blocking_pids(a.pid) as blockers,
+        t.depth + 1 as depth,
+        t.path || a.pid as path
+    from
+        pg_stat_activity a
+        join
+        lock_tree t
+            on t.pid = any(pg_blocking_pids(a.pid))
+    where
+        not (a.pid = any(t.path))
+)
 select
-    blocking_locks.pid as blocking_pid,
-    blocking_activity.usename as blocking_user,
-    blocking_activity.state as blocking_state,
-    blocking_activity.client_addr as blocking_ip,
-    blocking_activity.client_hostname as blocking_hostname,
-    blocking_activity.xact_start as blocking_xact_start,
-    ((date_part('day', now()::timestamp - blocking_activity.xact_start) * 24 +
-     date_part('hour', now()::timestamp - blocking_activity.xact_start)) * 60 +
-     date_part('minute', now()::timestamp - blocking_activity.xact_start)) * 60 +
-     date_part('second', now()::timestamp - blocking_activity.xact_start) as blocking_xact_secs,
-    blocking_activity.query as blocking_sql,
-    ' -> ' as is_blocking,
-    blocked_locks.pid as blocked_pid,
-    blocked_activity.usename as blocked_user,
-    blocked_activity.state as blocked_state,
-    blocked_activity.client_addr as blocked_ip,
-    blocked_activity.client_hostname as blocked_hostname,
-    blocked_activity.xact_start as blocked_xact_start,
-    blocked_activity.query_start as blocked_query_start,
-    ((date_part('day', now()::timestamp - blocked_activity.xact_start) * 24 +
-     date_part('hour', now()::timestamp - blocked_activity.xact_start)) * 60 +
-     date_part('minute', now()::timestamp - blocked_activity.xact_start)) * 60 +
-     date_part('second', now()::timestamp - blocked_activity.xact_start) as blocked_xact_secs,
-    ((date_part('day', now()::timestamp - blocked_activity.query_start) * 24 +
-     date_part('hour', now()::timestamp - blocked_activity.query_start)) * 60 +
-     date_part('minute', now()::timestamp - blocked_activity.query_start)) * 60 +
-     date_part('second', now()::timestamp - blocked_activity.query_start) as blocked_query_secs,
-    blocked_activity.query as blocked_sql
+    repeat('  ', t.depth - 1) || a.pid as tree_pid,
+    t.depth,
+    pg_blocking_pids(a.pid) as blocked_by,
+    a.usename as username,
+    a.datname as database,
+    a.application_name,
+    a.client_addr as client_ip,
+    a.client_hostname as client_hostname,
+    a.state,
+    a.query_start,
+    (((date_part('day', now()::timestamp - a.query_start) * 24 +
+      date_part('hour', now()::timestamp - a.query_start)) * 60 +
+      date_part('minute', now()::timestamp - a.query_start)) * 60 +
+      date_part('second', now()::timestamp - a.query_start))::numeric(16,3) as query_secs,
+    a.xact_start,
+    (((date_part('day', now()::timestamp - a.xact_start) * 24 +
+      date_part('hour', now()::timestamp - a.xact_start)) * 60 +
+      date_part('minute', now()::timestamp - a.xact_start)) * 60 +
+      date_part('second', now()::timestamp - a.xact_start))::numeric(16,3) as xact_secs,
+    a.wait_event_type,
+    a.wait_event,
+    a.backend_xid,
+    a.backend_xmin,
+    age(a.backend_xmin) as xmin_age,
+    a.query_id,
+    a.query
 from
-    pg_catalog.pg_locks blocked_locks
+    lock_tree t
     join
-    pg_catalog.pg_stat_activity blocked_activity
-        on blocked_activity.pid = blocked_locks.pid
-    join
-    pg_catalog.pg_locks blocking_locks
-        on blocking_locks.locktype = blocked_locks.locktype
-        and blocking_locks.database is not distinct from blocked_locks.database
-        and blocking_locks.relation is not distinct from blocked_locks.relation
-        and blocking_locks.page is not distinct from blocked_locks.page
-        and blocking_locks.tuple is not distinct from blocked_locks.tuple
-        and blocking_locks.virtualxid is not distinct from blocked_locks.virtualxid
-        and blocking_locks.transactionid is not distinct from blocked_locks.transactionid
-        and blocking_locks.classid is not distinct from blocked_locks.classid
-        and blocking_locks.objid is not distinct from blocked_locks.objid
-        and blocking_locks.objsubid is not distinct from blocked_locks.objsubid
-        and blocking_locks.pid != blocked_locks.pid
-    join
-    pg_catalog.pg_stat_activity blocking_activity
-        on blocking_activity.pid = blocking_locks.pid
-where
-    not blocked_locks.granted
+    pg_stat_activity a
+        on t.pid = a.pid
 order by
-    blocked_query_secs desc;
+    t.path;
